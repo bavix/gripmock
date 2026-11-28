@@ -55,7 +55,12 @@ func (s *searcher) searchIndexed(query Query) *Result {
 }
 
 func (s *searcher) bestSimilarStub(query Query) *Stub {
-	seq, err := s.storage.findAllAvailable(query.Service, query.Method, query.Session)
+	stubs, unlimited, err := s.storage.findAllAvailablePrefix(
+		query.Service,
+		query.Method,
+		query.Session,
+		similarScanLimit,
+	)
 	if err != nil {
 		return nil
 	}
@@ -65,8 +70,8 @@ func (s *searcher) bestSimilarStub(query Query) *Stub {
 		scanned int
 	)
 
-	for stub := range seq {
-		if !s.isVisibleAndNotExhausted(stub, query.Session) {
+	for _, stub := range stubs {
+		if !unlimited && !s.isVisibleAndNotExhausted(stub, query.Session) {
 			continue
 		}
 

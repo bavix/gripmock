@@ -663,6 +663,38 @@ func TestPickMostSimilar(t *testing.T) {
 	require.NotNil(t, result.Similar()) // pickMostSimilar returns best rank
 }
 
+func TestBestSimilarScansPastExhaustedPrefix(t *testing.T) {
+	t.Parallel()
+
+	searcher := newSearcher()
+	stubs := make([]*Stub, 0, similarScanLimit+1)
+
+	for range similarScanLimit {
+		stub := newTestStub("Svc", "Method", 1)
+		stub.Options = StubOptions{Times: 1}
+		stub.Input.Equals = map[string]any{"name": "other"}
+		stubs = append(stubs, stub)
+	}
+
+	last := newTestStub("Svc", "Method", 0)
+	last.Input.Equals = map[string]any{"name": "other"}
+	stubs = append(stubs, last)
+	searcher.upsert(stubs...)
+
+	for _, stub := range stubs[:similarScanLimit] {
+		searcher.stubCallCount[callCountKey{id: stub.ID}] = 1
+	}
+
+	got := searcher.bestSimilarStub(Query{
+		Service: "Svc",
+		Method:  "Method",
+		Input:   []map[string]any{{"name": "request"}},
+	})
+
+	require.NotNil(t, got)
+	require.Equal(t, last.ID, got.ID)
+}
+
 func TestProcessStubsModes(t *testing.T) {
 	t.Parallel()
 

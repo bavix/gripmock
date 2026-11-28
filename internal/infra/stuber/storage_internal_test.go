@@ -680,6 +680,49 @@ func TestStorageFindAllAvailableBySession(t *testing.T) {
 	require.Len(t, collectStubs(forA), 2)
 }
 
+func TestStorageFindAllAvailablePrefix(t *testing.T) {
+	t.Parallel()
+
+	t.Run("unlimited candidates are bounded", func(t *testing.T) {
+		t.Parallel()
+
+		stubs := []*Stub{
+			newTestStub("Svc", "Method", 4),
+			newTestStub("Svc", "Method", 3),
+			newTestStub("Svc", "Method", 2),
+			newTestStub("Svc", "Method", 1),
+		}
+		s := newStorage()
+		s.upsert(stubs...)
+
+		got, unlimited, err := s.findAllAvailablePrefix("Svc", "Method", "", 2)
+
+		require.NoError(t, err)
+		require.True(t, unlimited)
+		require.Equal(t, stubs[:2], got)
+	})
+
+	t.Run("limited candidates keep the full snapshot", func(t *testing.T) {
+		t.Parallel()
+
+		stubs := []*Stub{
+			newTestStub("Svc", "Method", 4),
+			newTestStub("Svc", "Method", 3),
+			newTestStub("Svc", "Method", 2),
+			newTestStub("Svc", "Method", 1),
+		}
+		s := newStorage()
+		stubs[1].Options = StubOptions{Times: 1}
+		s.upsert(stubs...)
+
+		got, unlimited, err := s.findAllAvailablePrefix("Svc", "Method", "", 2)
+
+		require.NoError(t, err)
+		require.False(t, unlimited)
+		require.Equal(t, stubs, got)
+	})
+}
+
 func TestStorageFindByMethodAvailableBySession(t *testing.T) {
 	t.Parallel()
 

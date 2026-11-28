@@ -131,6 +131,28 @@ func (s *storage) findAllAvailable(left, right, session string) (iter.Seq[*Stub]
 	}, nil
 }
 
+// findAllAvailablePrefix limits the snapshot only when the returned prefix has unlimited stubs.
+func (s *storage) findAllAvailablePrefix(left, right, session string, limit int) ([]*Stub, bool, error) {
+	indexes, err := s.posByPN(left, right)
+	if err != nil {
+		return nil, false, err
+	}
+
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	stubs := collectAvailableSorted(s.itemSorted, indexes, session)
+
+	prefix := stubs[:min(len(stubs), limit)]
+	for _, stub := range prefix {
+		if stub.EffectiveTimes() > 0 {
+			return slices.Clone(stubs), false, nil
+		}
+	}
+
+	return slices.Clone(prefix), true, nil
+}
+
 // values returns an iterator sequence of all Stub items stored in the storage.
 func (s *storage) size() int {
 	s.mu.RLock()

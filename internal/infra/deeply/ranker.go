@@ -274,34 +274,60 @@ func distance(s, t string) float64 {
 	return (float64(maxLength) - float64(column[len1])) / float64(maxLength)
 }
 
-// ASCII-optimized version with stack-allocated buffer.
+const maxBitParallelPatternLen = 64
+
+// distanceASCII computes Levenshtein similarity for ASCII strings.
 func distanceASCII(s, t string) float64 {
-	lenS, lenT := len(s), len(t)
+	maxLength := max(len(s), len(t))
+	s, t = trimCommonEdges(s, t)
 
-	// Use stack allocation for small strings (common case)
-	const maxStackLen = 64
-
-	var (
-		columnStack [maxStackLen]int
-		column      []int
-	)
-
-	if lenS+1 <= maxStackLen {
-		column = columnStack[:lenS+1]
-	} else {
-		column = make([]int, lenS+1)
+	if len(s) == 0 || len(t) == 0 {
+		return float64(maxLength-max(len(s), len(t))) / float64(maxLength)
 	}
 
+	if len(s) > len(t) {
+		s, t = t, s
+	}
+
+	var editDistance int
+	if len(s) <= maxBitParallelPatternLen {
+		editDistance = distanceASCIIWord(s, t)
+	} else {
+		editDistance = distanceASCIIDP(s, t)
+	}
+
+	return (float64(maxLength) - float64(editDistance)) / float64(maxLength)
+}
+
+func trimCommonEdges(s, t string) (string, string) {
+	prefix := 0
+	for prefix < len(s) && prefix < len(t) && s[prefix] == t[prefix] {
+		prefix++
+	}
+
+	s = s[prefix:]
+	t = t[prefix:]
+
+	for len(s) > 0 && len(t) > 0 && s[len(s)-1] == t[len(t)-1] {
+		s = s[:len(s)-1]
+		t = t[:len(t)-1]
+	}
+
+	return s, t
+}
+
+func distanceASCIIDP(s, t string) int {
+	column := make([]int, len(s)+1)
 	for y := range column {
 		column[y] = y
 	}
 
-	for x := 1; x <= lenT; x++ {
+	for x := 1; x <= len(t); x++ {
 		tChar := t[x-1]
 		column[0] = x
 		lastDiag := x - 1
 
-		for y := 1; y <= lenS; y++ {
+		for y := 1; y <= len(s); y++ {
 			oldDiag := column[y]
 
 			cost := 0
@@ -318,9 +344,40 @@ func distanceASCII(s, t string) float64 {
 		}
 	}
 
-	maxLength := max(lenS, lenT)
+	return column[len(s)]
+}
 
-	return (float64(maxLength) - float64(column[lenS])) / float64(maxLength)
+// distanceASCIIWord computes Levenshtein distance with a machine-word bit vector.
+func distanceASCIIWord(pattern, text string) int {
+	var masks [128]uint64
+	for i := range len(pattern) {
+		masks[pattern[i]] |= uint64(1) << i
+	}
+
+	highBit := uint64(1) << (len(pattern) - 1)
+	positive, negative := ^uint64(0), uint64(0)
+	score := len(pattern)
+
+	for i := range len(text) {
+		equal := masks[text[i]]
+		xv := equal | negative
+		xh := (((equal & positive) + positive) ^ positive) | equal
+		ph := negative | ^(xh | positive)
+		mh := positive & xh
+
+		if ph&highBit != 0 {
+			score++
+		} else if mh&highBit != 0 {
+			score--
+		}
+
+		ph = (ph << 1) | 1
+		mh <<= 1
+		positive = mh | ^(xv | ph)
+		negative = ph & xv
+	}
+
+	return score
 }
 
 // isASCII checks if a string contains only ASCII characters.
