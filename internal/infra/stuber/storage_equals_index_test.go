@@ -121,11 +121,11 @@ func TestEqualsIndexKeyCaseVariations(t *testing.T) {
 				ID:      uuid.New(),
 				Service: "Greeter",
 				Method:  "SayHello",
-				Input:   stuber.InputData{Equals: map[string]any{tc.stubKey: "ann"}},
+				Input:   stuber.InputData{Equals: map[string]any{tc.stubKey: "значение"}},
 				Output:  stuber.Output{Data: map[string]any{"message": "cased"}},
 			})
 
-			result, err := s.FindByQuery(indexQuery(map[string]any{tc.queryKey: "ann"}))
+			result, err := s.FindByQuery(indexQuery(map[string]any{tc.queryKey: "значение"}))
 			require.NoError(t, err)
 			require.NotNil(t, result.Found())
 			require.Equal(t, "cased", message(t, result.Found()))

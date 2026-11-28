@@ -7,6 +7,10 @@ import (
 
 // toCamelCase converts snake_case to camelCase.
 func toCamelCase(s string) string {
+	if !strings.ContainsRune(s, '_') {
+		return s
+	}
+
 	parts := strings.Split(s, "_")
 	if len(parts) == 1 {
 		return s
@@ -29,8 +33,8 @@ func toCamelCase(s string) string {
 
 // toSnakeCase converts camelCase to snake_case.
 func toSnakeCase(s string) string {
-	if s == "" {
-		return ""
+	if strings.IndexFunc(s, unicode.IsUpper) == -1 {
+		return s
 	}
 
 	var result strings.Builder

@@ -38,6 +38,10 @@ func (r *TypeResolver) MarshalProtoNames(message proto.Message) ([]byte, error) 
 	return protojson.MarshalOptions{UseProtoNames: true, Resolver: r}.Marshal(message)
 }
 
+func (r *TypeResolver) MarshalProtoNamesAppend(dst []byte, message proto.Message) ([]byte, error) {
+	return protojson.MarshalOptions{UseProtoNames: true, Resolver: r}.MarshalAppend(dst, message)
+}
+
 func (r *TypeResolver) Unmarshal(data []byte, message proto.Message) error {
 	return protojson.UnmarshalOptions{Resolver: r}.Unmarshal(data, message)
 }

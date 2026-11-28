@@ -144,6 +144,30 @@ func TestMarshalNamingMatchesTheCaller(t *testing.T) {
 		"the gateways encode JSON responses with proto names, so this is the wire shape clients see")
 }
 
+func TestMarshalProtoNamesAppend(t *testing.T) {
+	t.Parallel()
+
+	files := namingProbeFiles(t)
+	desc, err := files.FindDescriptorByName("gripmock.namingprobe.Probe")
+	require.NoError(t, err)
+
+	msgDesc, ok := desc.(protoreflect.MessageDescriptor)
+	require.True(t, ok)
+
+	message := dynamicpb.NewMessage(msgDesc)
+	message.Set(message.Descriptor().Fields().ByName("user_id"), protoreflect.ValueOfString("u-1"))
+
+	resolver := protoset.NewTypeResolver(files)
+
+	want, err := resolver.MarshalProtoNames(message)
+	require.NoError(t, err)
+
+	prefix := []byte("prefix:")
+	got, err := resolver.MarshalProtoNamesAppend(prefix, message)
+	require.NoError(t, err)
+	require.Equal(t, append(prefix, want...), got)
+}
+
 func TestUnmarshalAcceptsBothNamings(t *testing.T) {
 	t.Parallel()
 

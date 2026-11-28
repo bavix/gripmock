@@ -58,12 +58,18 @@ func logUnaryCall(
 		Str("peer.address", getPeerAddress(grpcPeer)).
 		Str("protocol", "grpc")
 
+	if !event.Enabled() {
+		return resp, err
+	}
+
 	if md, ok := metadata.FromIncomingContext(ctx); ok {
 		event.Interface("grpc.metadata", opts.redactMetadata(md))
 	}
 
-	opts.logMessageContent(event, "grpc.request.content", req)
-	opts.logMessageContent(event, "grpc.response.content", resp)
+	var content []byte
+
+	content = opts.logMessageContent(event, "grpc.request.content", req, content)
+	opts.logMessageContent(event, "grpc.response.content", resp, content)
 
 	event.Msg("gRPC call completed")
 
@@ -92,17 +98,17 @@ func logStreamCall(
 	grpcPeer, _ := peer.FromContext(ctx)
 	service, method := splitMethodName(info.FullMethod)
 
-	wrapped := newLoggingStream(stream)
-	err := handler(srv, wrapped)
-
-	requests, responses := wrapped.snapshot()
-
 	level := zerolog.InfoLevel
 	if service == serviceReflection {
 		level = zerolog.DebugLevel
 	}
 
-	event := zerolog.Ctx(ctx).WithLevel(level).
+	logger := zerolog.Ctx(ctx)
+	captureContent := opts.MessageContent
+	wrapped := newLoggingStream(stream, captureContent)
+	err := handler(srv, wrapped)
+
+	event := logger.WithLevel(level).
 		Str("grpc.component", "server").
 		Str("grpc.method", method).
 		Str("grpc.method_type", "stream").
@@ -112,11 +118,16 @@ func logStreamCall(
 		Str("peer.address", getPeerAddress(grpcPeer)).
 		Str("protocol", "grpc")
 
+	if !event.Enabled() {
+		return err
+	}
+
 	if md, ok := metadata.FromIncomingContext(ctx); ok {
 		event.Interface("grpc.metadata", opts.redactMetadata(md))
 	}
 
-	if opts.MessageContent {
+	if captureContent {
+		requests, responses := wrapped.snapshot()
 		event.Array("grpc.request.content", toLogArray(requests...)).
 			Array("grpc.response.content", toLogArray(responses...))
 	}
@@ -148,6 +159,10 @@ func getPeerAddress(p *peer.Peer) string {
 }
 
 func protoToJSON(msg any) []byte {
+	return protoToJSONAppend(nil, msg)
+}
+
+func protoToJSONAppend(dst []byte, msg any) []byte {
 	if msg == nil || isNilInterface(msg) {
 		return nil
 	}
@@ -157,7 +172,7 @@ func protoToJSON(msg any) []byte {
 		return nil
 	}
 
-	data, err := protosetinfra.GlobalTypeResolver().MarshalProtoNames(message)
+	data, err := protosetinfra.GlobalTypeResolver().MarshalProtoNamesAppend(dst, message)
 	if err != nil {
 		return nil
 	}
@@ -199,13 +214,16 @@ func isNilInterface(v any) bool {
 func toLogArray(items ...any) *zerolog.Array {
 	arr := zerolog.Arr()
 
+	var content []byte
+
 	for _, item := range items {
 		if item == nil || isNilInterface(item) {
 			continue
 		}
 
-		if value := protoToJSON(item); value != nil {
-			arr = arr.RawJSON(value)
+		if value := protoToJSONAppend(content[:0], item); value != nil {
+			content = value
+			arr = arr.RawJSON(content)
 		} else {
 			arr = arr.Str(fmt.Sprintf("%v", item))
 		}
@@ -217,16 +235,18 @@ func toLogArray(items ...any) *zerolog.Array {
 type loggingStream struct {
 	grpc.ServerStream
 
-	mu        sync.Mutex
-	requests  []any
-	responses []any
+	mu             sync.Mutex
+	requests       []any
+	responses      []any
+	captureContent bool
 }
 
-func newLoggingStream(stream grpc.ServerStream) *loggingStream {
+func newLoggingStream(stream grpc.ServerStream, captureContent bool) *loggingStream {
 	return &loggingStream{
-		ServerStream: stream,
-		requests:     []any{},
-		responses:    []any{},
+		ServerStream:   stream,
+		requests:       []any{},
+		responses:      []any{},
+		captureContent: captureContent,
 	}
 }
 
@@ -250,7 +270,7 @@ func (s *loggingStream) snapshot() ([]any, []any) {
 }
 
 func (s *loggingStream) appendRequest(m any) {
-	if m == nil || isNilInterface(m) {
+	if !s.captureContent || m == nil || isNilInterface(m) {
 		return
 	}
 
@@ -263,7 +283,7 @@ func (s *loggingStream) appendRequest(m any) {
 }
 
 func (s *loggingStream) appendResponse(m any) {
-	if m == nil || isNilInterface(m) {
+	if !s.captureContent || m == nil || isNilInterface(m) {
 		return
 	}
 
@@ -334,21 +354,23 @@ func (o LogOptions) redactMetadata(md metadata.MD) metadata.MD {
 	return redacted
 }
 
-func (o LogOptions) logMessageContent(event *zerolog.Event, key string, msg any) {
+func (o LogOptions) logMessageContent(event *zerolog.Event, key string, msg any, scratch []byte) []byte {
 	if !o.MessageContent {
-		return
+		return scratch
 	}
 
-	content := protoToJSON(msg)
+	content := protoToJSONAppend(scratch[:0], msg)
 	if content == nil {
-		return
+		return scratch
 	}
 
 	if len(content) > maxLoggedBodyBytes {
 		event.Str(key, fmt.Sprintf("[truncated: %d bytes]", len(content)))
 
-		return
+		return content[:0]
 	}
 
 	event.RawJSON(key, content)
+
+	return content[:0]
 }

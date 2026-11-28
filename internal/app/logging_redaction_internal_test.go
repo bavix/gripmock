@@ -81,7 +81,7 @@ func (noopServerStream) RecvMsg(any) error { return nil }
 func TestLoggingStreamConcurrentAccess(t *testing.T) {
 	t.Parallel()
 
-	stream := newLoggingStream(noopServerStream{})
+	stream := newLoggingStream(noopServerStream{}, true)
 
 	var wg sync.WaitGroup
 

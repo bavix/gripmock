@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net"
 	"testing"
@@ -9,10 +10,12 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"
+	"google.golang.org/protobuf/types/descriptorpb"
 	"google.golang.org/protobuf/types/dynamicpb"
 	"google.golang.org/protobuf/types/known/structpb"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
+	"github.com/bavix/gripmock/v3/internal/infra/protoset"
 	"github.com/bavix/gripmock/v3/internal/infra/stuber"
 	"github.com/bavix/gripmock/v3/internal/infra/template"
 	"github.com/bavix/gripmock/v3/pkg/plugintest"
@@ -172,6 +175,35 @@ func TestProtoToJSON(t *testing.T) {
 		require.NotNil(t, got)
 		require.Contains(t, string(got), "hello")
 	})
+}
+
+func TestProtoToJSONAppendMatchesProtoToJSON(t *testing.T) {
+	t.Parallel()
+
+	message := wrapperspb.String("hello")
+	encoded, err := protoset.GlobalTypeResolver().MarshalProtoNames(message)
+	require.NoError(t, err)
+
+	want := []byte("prefix:")
+	want = append(want, encoded...)
+
+	require.Equal(t, want, protoToJSONAppend([]byte("prefix:"), message))
+
+	var typedNil *wrapperspb.StringValue
+	require.Nil(t, protoToJSONAppend(nil, typedNil))
+	require.Nil(t, protoToJSONAppend(nil, "not a proto"))
+	require.Nil(t, protoToJSONAppend(nil, wrapperspb.String(string([]byte{0xff}))))
+}
+
+func TestProtoToMapAndReflectConversionKeepDifferentNumericTypes(t *testing.T) {
+	t.Parallel()
+
+	message := &descriptorpb.FileDescriptorProto{PublicDependency: []int32{2}}
+	jsonMap := protoToMap(message)
+	reflectMap := convertToMapWithDepth(message, defaultConvertDepth)
+
+	require.Equal(t, []any{float64(2)}, jsonMap["public_dependency"])
+	require.Equal(t, []any{json.Number("2")}, reflectMap["public_dependency"])
 }
 
 var errFakeStreamBroken = errors.New("stream broken")
