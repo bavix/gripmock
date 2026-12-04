@@ -21,6 +21,12 @@ gripmock --stub ./stubs buf.build/connectrpc/eliza:main
 gripmock --stub ./stubs buf.build/connectrpc/eliza@233fca715f49425581ec0a1b660be886
 ```
 
+## Custom options
+
+Modules that use custom options, such as [protovalidate](https://github.com/bufbuild/protovalidate)
+`buf.validate` rules, load like any other module. GripMock reads the option definitions
+from the module's own dependencies, so you don't need any extra configuration.
+
 ## Private modules
 
 Use default BSR profile env vars:
