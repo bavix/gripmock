@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/bavix/gripmock/v3/internal/config"
 )
@@ -87,6 +88,44 @@ func TestClientFetchDescriptorSetDefaultTimeout(t *testing.T) {
 	cli := NewClient(config.BSRProfile{BaseURL: parsedURL})
 	_, err := cli.FetchDescriptorSet(t.Context(), "connectrpc", "eliza", "main")
 	require.NoError(t, err)
+}
+
+func TestClientFetchDescriptorSetCustomOptions(t *testing.T) {
+	t.Parallel()
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"fileDescriptorSet": {"file": [
+			{
+				"name": "acme/rules.proto",
+				"package": "acme",
+				"dependency": ["google/protobuf/descriptor.proto"],
+				"extension": [{
+					"name": "rule", "number": 50000, "label": "LABEL_OPTIONAL",
+					"type": "TYPE_STRING", "extendee": ".google.protobuf.FieldOptions", "jsonName": "rule"
+				}]
+			},
+			{
+				"name": "acme/api.proto",
+				"package": "acme",
+				"dependency": ["acme/rules.proto"],
+				"messageType": [{"name": "Req", "field": [{
+					"name": "id", "number": 1, "label": "LABEL_OPTIONAL", "type": "TYPE_STRING",
+					"jsonName": "id", "options": {"[acme.rule]": "min_len=1"}
+				}]}]
+			}
+		]}}`))
+	}))
+	defer server.Close()
+
+	parsedURL, _ := url.Parse(server.URL)
+	cli := NewClient(config.BSRProfile{BaseURL: parsedURL, Timeout: 5 * time.Second})
+
+	fds, err := cli.FetchDescriptorSet(t.Context(), "acme", "api", "main")
+	require.NoError(t, err)
+	require.Len(t, fds.GetFile(), 2)
+
+	opts := fds.GetFile()[1].GetMessageType()[0].GetField()[0].GetOptions()
+	require.Positive(t, proto.Size(opts), "custom field option should be preserved")
 }
 
 // --- helpers ---

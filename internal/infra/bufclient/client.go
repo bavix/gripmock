@@ -12,7 +12,9 @@ import (
 
 	"github.com/cockroachdb/errors"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/reflect/protodesc"
 	"google.golang.org/protobuf/types/descriptorpb"
+	"google.golang.org/protobuf/types/dynamicpb"
 
 	"github.com/bavix/gripmock/v3/internal/config"
 )
@@ -126,9 +128,24 @@ func (c *Client) parseResponse(body []byte) (*descriptorpb.FileDescriptorSet, er
 		return nil, errors.New("BSR returned empty descriptor set")
 	}
 
+	// Custom options (e.g. buf.validate) arrive as JSON extension fields, which protojson
+	// can only decode once it knows their definitions. Those definitions live in the
+	// descriptor set itself, so read it once without options to learn them, then again.
+	bare := &descriptorpb.FileDescriptorSet{}
+
+	err = protojson.UnmarshalOptions{DiscardUnknown: true}.Unmarshal(envelope.FileDescriptorSet, bare)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to parse descriptor set from BSR response")
+	}
+
+	files, err := protodesc.FileOptions{AllowUnresolvable: true}.NewFiles(bare)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to resolve descriptor set from BSR response")
+	}
+
 	fds := &descriptorpb.FileDescriptorSet{}
 
-	err = protojson.Unmarshal(envelope.FileDescriptorSet, fds)
+	err = protojson.UnmarshalOptions{Resolver: dynamicpb.NewTypes(files)}.Unmarshal(envelope.FileDescriptorSet, fds)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to parse descriptor set from BSR response")
 	}
