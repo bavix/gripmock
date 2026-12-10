@@ -1,6 +1,9 @@
 package stuber
 
-import "runtime"
+import (
+	"runtime"
+	"slices"
+)
 
 // searchOptimized performs ultra-fast search with minimal allocations.
 func (s *searcher) searchOptimized(query Query) (*Result, error) {
@@ -55,32 +58,161 @@ func (s *searcher) searchIndexed(query Query) *Result {
 }
 
 func (s *searcher) bestSimilarStub(query Query) *Stub {
-	seq, err := s.storage.findAllAvailable(query.Service, query.Method, query.Session)
+	positions, err := s.storage.posByPN(query.Service, query.Method)
 	if err != nil {
 		return nil
 	}
 
-	var (
-		best    similarCandidate
-		scanned int
-	)
+	eligible := func(stub *Stub) bool {
+		return s.isVisibleAndNotExhausted(stub, query.Session)
+	}
 
-	for stub := range seq {
-		if !s.isVisibleAndNotExhausted(stub, query.Session) {
-			continue
-		}
+	var best similarCandidate
 
-		if candidate := s.buildSimilarCandidateFromRanked(stub, s.rankedMatchFor(query, stub)); betterSimilar(best, candidate) {
+	for _, position := range positions {
+		candidate := s.bestGlobalSimilar(query, s.storage.globalSimilarSnapshot(position), eligible)
+		if candidate.stub != nil && betterSimilar(best, candidate) {
 			best = candidate
 		}
+	}
 
-		scanned++
-		if scanned == similarScanLimit {
-			break
+	if query.Session != "" {
+		stubs := s.storage.sessionStubs(positions, query.Session)
+
+		var visible []*Stub
+
+		for _, stub := range stubs {
+			if eligible(stub) {
+				visible = append(visible, stub)
+			}
+		}
+
+		candidate := s.bestSimilarCandidate(query, visible)
+		if candidate.stub != nil && betterSimilar(best, candidate) {
+			best = candidate
 		}
 	}
 
 	return best.stub
+}
+
+func (s *searcher) bestGlobalSimilar(
+	query Query,
+	snapshot *similarSnapshot,
+	eligible func(*Stub) bool,
+) similarCandidate {
+	entries := s.similarTierEntries(query, snapshot)
+
+	for start := 0; start < len(entries); {
+		end := start + 1
+		for end < len(entries) && sameSimilarTier(entries[start], entries[end]) {
+			end++
+		}
+
+		if best := s.bestSimilarTier(query, entries[start:end], eligible); best.stub != nil {
+			return best
+		}
+
+		start = end
+	}
+
+	return similarCandidate{}
+}
+
+type similarTierEntry struct {
+	group       *similarGroup
+	specificity int
+}
+
+func (s *searcher) similarTierEntries(query Query, snapshot *similarSnapshot) []similarTierEntry {
+	entries := make([]similarTierEntry, len(snapshot.groups))
+	for i, group := range snapshot.groups {
+		entries[i] = similarTierEntry{group: group, specificity: s.calcSpecificity(group.rep, query)}
+	}
+
+	slices.SortFunc(entries, compareSimilarTierEntries)
+
+	return entries
+}
+
+func compareSimilarTierEntries(a, b similarTierEntry) int {
+	if a.specificity > b.specificity {
+		return -1
+	}
+
+	if a.specificity < b.specificity {
+		return 1
+	}
+
+	if a.group.fields < b.group.fields {
+		return -1
+	}
+
+	if a.group.fields > b.group.fields {
+		return 1
+	}
+
+	return 0
+}
+
+func sameSimilarTier(a, b similarTierEntry) bool {
+	return a.specificity == b.specificity && a.group.fields == b.group.fields
+}
+
+func (s *searcher) bestSimilarTier(
+	query Query,
+	entries []similarTierEntry,
+	eligible func(*Stub) bool,
+) similarCandidate {
+	var best similarCandidate
+
+	for _, current := range entries {
+		candidate := s.groupWinner(query, current.group, current.specificity, eligible)
+		if candidate.stub != nil && betterSimilar(best, candidate) {
+			best = candidate
+		}
+	}
+
+	return best
+}
+
+func (s *searcher) groupWinner(
+	query Query,
+	group *similarGroup,
+	specificity int,
+	eligible func(*Stub) bool,
+) similarCandidate {
+	if group.simple {
+		// shortcut: exhausted leaders are scanned linearly; add a cursor if bulk Times exhaustion profiles hot.
+		for _, stub := range group.stubs {
+			if eligible(stub) {
+				return similarCandidate{
+					stub: stub, specificity: specificity, fieldCount: group.fields,
+					score: float64(stub.Priority) * PriorityMultiplier,
+				}
+			}
+		}
+
+		return similarCandidate{}
+	}
+
+	var best similarCandidate
+
+	for _, stub := range group.stubs {
+		if !eligible(stub) {
+			continue
+		}
+
+		candidate := similarCandidate{
+			stub: stub, specificity: specificity, fieldCount: group.fields,
+			score: s.scoreWithPriority(query, stub),
+		}
+		if betterSimilar(best, candidate) {
+			best = candidate
+		}
+	}
+
+	return best
 }
 
 func (s *searcher) visibleIndexedCandidates(query Query) ([]*Stub, bool) {
@@ -223,17 +355,47 @@ func (s *searcher) collectSequentialCandidates(query Query, stubs []*Stub) []ran
 	return matches
 }
 
-const similarScanLimit = 1000
-
 func (s *searcher) bestSimilarCandidate(query Query, stubs []*Stub) similarCandidate {
-	var best similarCandidate
-
-	if len(stubs) > similarScanLimit {
-		stubs = stubs[:similarScanLimit]
+	if hasExpensiveSimilarScore(stubs) {
+		return s.bestSimilarPrunedCandidate(query, stubs)
 	}
+
+	var best similarCandidate
 
 	for _, stub := range stubs {
 		candidate := s.buildSimilarCandidateFromRanked(stub, s.rankedMatchFor(query, stub))
+		if betterSimilar(best, candidate) {
+			best = candidate
+		}
+	}
+
+	return best
+}
+
+func (s *searcher) bestSimilarPrunedCandidate(query Query, stubs []*Stub) similarCandidate {
+	best, contenders := s.bestSimilarStructure(query, stubs)
+	if best.stub == nil {
+		return best
+	}
+
+	best.score = s.scoreWithPriority(query, best.stub)
+	if contenders == 1 {
+		return best
+	}
+
+	for _, stub := range stubs {
+		if stub == best.stub {
+			continue
+		}
+
+		if contenders != len(stubs) && (s.calcSpecificity(stub, query) != best.specificity || countStubFields(stub) != best.fieldCount) {
+			continue
+		}
+
+		candidate := similarCandidate{
+			stub: stub, specificity: best.specificity, fieldCount: best.fieldCount,
+			score: s.scoreWithPriority(query, stub),
+		}
 
 		if betterSimilar(best, candidate) {
 			best = candidate
@@ -241,6 +403,45 @@ func (s *searcher) bestSimilarCandidate(query Query, stubs []*Stub) similarCandi
 	}
 
 	return best
+}
+
+func hasExpensiveSimilarScore(stubs []*Stub) bool {
+	for _, stub := range stubs {
+		if stub.DeclaresStreamMatchers() || stub.Headers.Len() > 0 ||
+			len(stub.Input.Contains) > 0 || len(stub.Input.Matches) > 0 ||
+			len(stub.Input.Glob) > 0 || len(stub.Input.AnyOf) > 0 {
+			return true
+		}
+	}
+
+	return false
+}
+
+func (s *searcher) bestSimilarStructure(query Query, stubs []*Stub) (similarCandidate, int) {
+	var best similarCandidate
+
+	contenders := 0
+
+	for _, stub := range stubs {
+		specificity := s.calcSpecificity(stub, query)
+		if best.stub != nil && specificity < best.specificity {
+			continue
+		}
+
+		fieldCount := countStubFields(stub)
+		if best.stub != nil && specificity == best.specificity && fieldCount > best.fieldCount {
+			continue
+		}
+
+		if best.stub == nil || specificity != best.specificity || fieldCount != best.fieldCount {
+			best = similarCandidate{stub: stub, specificity: specificity, fieldCount: fieldCount}
+			contenders = 0
+		}
+
+		contenders++
+	}
+
+	return best, contenders
 }
 
 func (s *searcher) reserveFirstRankedMatch(query Query, matches []rankedMatch) (*Stub, int) {

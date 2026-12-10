@@ -1,0 +1,26 @@
+--- META ---
+name: Mixed workload -- get product
+tags: [bench, mixed]
+
+--- BENCH ---
+latency_percentiles: p50,p75,p90,p95,p99,p99.9
+
+--- ENDPOINT ---
+helloworld.EcommerceService/GetProduct
+
+--- PROTO ---
+files: ../../proto/service.proto
+import_paths: ../../proto
+
+--- REQUEST ---
+{
+  "product_id": "product-000000",
+  "user_id": "user-000000"
+}
+
+--- RESPONSE ---
+{
+  "product_id": "bench-product",
+  "name": "Wireless Headphones",
+  "price": 89.99
+}

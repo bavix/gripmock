@@ -17,7 +17,7 @@ export function ServicesList() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
-  const { data: services, isLoading } = useServices();
+  const { data: services, isLoading, error } = useServices();
   const { data: stubs } = useStubs();
   const { data: descriptors } = useDescriptors();
   const [sp] = useSearchParams();
@@ -51,24 +51,28 @@ export function ServicesList() {
     { id: 'coverage', header: 'Coverage', cell: (info) => {
       const svc = info.row.original; const c = covered(svc); const total = svc.methods.length;
       const color = c === total ? colors.success : c === 0 ? colors.error : colors.warning;
-      return <span className="badge" style={{ background: `${color}1e`, color }} title="methods with at least one stub">{c}/{total} covered</span>;
+      const background = c === total ? 'var(--success-bg)' : c === 0 ? 'var(--error-bg)' : 'var(--warning-bg)';
+      return <span className="badge" style={{ background, color }} title="methods with at least one stub">{c}/{total} covered</span>;
     }},
     { id: 'streaming', header: 'Stream', cell: (info) => {
       const n = info.row.original.methods.filter((m) => m.clientStreaming || m.serverStreaming).length;
-      return n > 0 ? <span className="badge" style={{ background: '#9333ea1e', color: '#9333ea' }} title={`${n} streaming ${n === 1 ? 'method' : 'methods'}`}>{n} streaming</span> : <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>—</span>;
+       return n > 0 ? <span className="badge" style={{ background: 'var(--accent-bg)', color: 'var(--accent-text)' }} title={`${n} streaming ${n === 1 ? 'method' : 'methods'}`}>{n} streaming</span> : <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>—</span>;
     }},
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [stubs]);
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <h1>Services {services && <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 400 }}>({services.length})</span>}</h1>
-      <div className="search" style={{ maxWidth: 300 }}>
+    <div className="page-enter services-page">
+      <header className="services-heading">
+        <h1>Services {services && <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 400 }}>({services.length})</span>}</h1>
+        <p className="page-description">Browse RPCs, check stub coverage, and open method history.</p>
+      </header>
+      <div className="search services-search">
         <Search size={13} />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search service or method…" className="input" />
+        <input aria-label="Search services and methods" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search service or method…" className="input" />
       </div>
 
-      <DataTable data={filtered} columns={columns} loading={isLoading} getRowId={(svc) => svc.id} emptyMessage="No services found"
+      <DataTable data={filtered} columns={columns} loading={isLoading} error={!services && error instanceof Error ? error.message : undefined} getRowId={(svc) => svc.id} emptyMessage="No services found"
         renderExpanded={(svc: Service) => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 12 }}>
             <div style={{ color: 'var(--text-muted)', fontSize: 12, padding: '0 2px', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -106,9 +110,9 @@ function MethodBlock({ method, serviceId, navigate, stubCount }: Readonly<{ meth
 
   return (
     <div className="card">
-      <div className="card-header hover-row" style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', textTransform: 'none', letterSpacing: 0 }}>
+      <div className="card-header hover-row services-method-header">
         <button type="button" onClick={() => setExpanded(!expanded)}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 0, cursor: 'pointer', background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', textAlign: 'inherit', textTransform: 'none', letterSpacing: 0 }}>
+          className="services-method-toggle">
           {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
           <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--text)' }}>{method.name}</span>
           <span className="badge" style={badgeStyle(method.methodType)} title={streamKind(method.methodType).full}>{streamKind(method.methodType).label}</span>
@@ -120,12 +124,14 @@ function MethodBlock({ method, serviceId, navigate, stubCount }: Readonly<{ meth
           </span>
         </button>
         {isFetching && <Loader2 size={12} className="animate-spin" style={{ color: 'var(--text-muted)' }} />}
-        <button onClick={(e) => { e.stopPropagation(); navigate(`/stubs/create?service=${encodeURIComponent(serviceId)}&method=${encodeURIComponent(method.name)}`); }}
-          className="btn btn-ghost btn-sm" title="Create a stub for this method"><Plus size={12} /></button>
-        <button onClick={(e) => { e.stopPropagation(); navigate(`/history?q=${encodeURIComponent(method.name)}`); }}
-          className="btn btn-ghost btn-sm" title="View calls to this method"><History size={12} /></button>
-        <button onClick={(e) => { e.stopPropagation(); navigate(`/stubs?service=${encodeURIComponent(serviceId)}&method=${encodeURIComponent(method.name)}`); }}
-          className="btn btn-ghost btn-sm">Stubs</button>
+        <div className="services-method-actions">
+          <button type="button" onClick={(e) => { e.stopPropagation(); navigate(`/stubs/create?service=${encodeURIComponent(serviceId)}&method=${encodeURIComponent(method.name)}`); }}
+            className="btn btn-ghost btn-sm" title="Create a stub for this method"><Plus size={12} /></button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); navigate(`/history?q=${encodeURIComponent(method.name)}`); }}
+            className="btn btn-ghost btn-sm" title="View calls to this method"><History size={12} /></button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); navigate(`/stubs?service=${encodeURIComponent(serviceId)}&method=${encodeURIComponent(method.name)}`); }}
+            className="btn btn-ghost btn-sm">Stubs</button>
+        </div>
       </div>
 
       {expanded && (
@@ -135,7 +141,7 @@ function MethodBlock({ method, serviceId, navigate, stubCount }: Readonly<{ meth
               <Loader2 size={12} className="animate-spin" /> Loading schema...
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div className="services-schema-grid">
               <SchemaView title={`Request: ${reqSchema?.typeName || method.requestType}`} schema={reqSchema} />
               <SchemaView title={`Response: ${resSchema?.typeName || method.responseType}`} schema={resSchema} />
             </div>
@@ -156,7 +162,7 @@ function SchemaView({ title, schema }: Readonly<{ title: string; schema?: ProtoM
         ) : (
           <span style={{ fontSize: 11, color: 'var(--text-muted)', fontStyle: 'italic' }}>No fields</span>
         )}
-        {schema?.recursiveRef && <span className="chip" style={{ background: `${colors.warning}18`, color: colors.warning, fontSize: 11, marginTop: 4 }}>recursive</span>}
+        {schema?.recursiveRef && <span className="chip" style={{ background: 'var(--warning-bg)', color: colors.warning, fontSize: 11, marginTop: 4 }}>recursive</span>}
       </div>
     </div>
   );
@@ -178,8 +184,8 @@ function SchemaFieldsTable({ fields, depth }: Readonly<{ fields: ProtoFieldSchem
             marginLeft: depth * 14,
           }}>
             <span style={{ color: 'var(--text)', fontFamily: 'var(--mono)', fontWeight: 500, minWidth: 60 }}>{f.name}</span>
-            <span style={{ color: f.map ? '#0891b2' : f.enumValues?.length ? colors.warning : '#5570e6', fontFamily: 'var(--mono)' }}>{fieldType(f)}</span>
-            {!f.map && f.typeName && f.typeName !== f.kind && !f.message && <span style={{ color: '#9333ea', fontFamily: 'var(--mono)' }}>{f.kind}</span>}
+            <span style={{ color: f.map ? 'var(--accent-text)' : f.enumValues?.length ? colors.warning : 'var(--accent-text)', fontFamily: 'var(--mono)' }}>{fieldType(f)}</span>
+            {!f.map && f.typeName && f.typeName !== f.kind && !f.message && <span style={{ color: 'var(--text-secondary)', fontFamily: 'var(--mono)' }}>{f.kind}</span>}
             <span style={{ color: 'var(--text-muted)' }}>#{f.number}</span>
             {f.cardinality === 'repeated' && <RepeatedBadge />}
             {f.cardinality === 'required' && <RequiredBadge />}
@@ -199,11 +205,11 @@ function SchemaFieldsTable({ fields, depth }: Readonly<{ fields: ProtoFieldSchem
   );
 }
 
-function RepeatedBadge() { return <span className="chip" style={{ background: '#f59e0b18', color: '#f59e0b', fontSize: 11 }}>repeated</span>; }
-function RequiredBadge() { return <span className="chip" style={{ background: '#3b82f618', color: '#3b82f6', fontSize: 11 }}>required</span>; }
-function OneofBadge({ label }: Readonly<{ label: string }>) { return <span className="chip" style={{ background: '#a855f718', color: '#a855f7', fontSize: 11 }}>oneof: {label}</span>; }
+function RepeatedBadge() { return <span className="chip" style={{ background: 'var(--warning-bg)', color: colors.warning, fontSize: 11 }}>repeated</span>; }
+function RequiredBadge() { return <span className="chip" style={{ background: 'var(--accent-bg)', color: 'var(--accent-text)', fontSize: 11 }}>required</span>; }
+function OneofBadge({ label }: Readonly<{ label: string }>) { return <span className="chip" style={{ background: 'var(--bg-tertiary)', color: 'var(--text-secondary)', fontSize: 11 }}>oneof: {label}</span>; }
 
 const badgeStyle = (type?: string) => {
   const { color } = streamKind(type);
-  return { background: `${color}18`, color, fontWeight: 700, fontSize: 11 };
+  return { background: `color-mix(in srgb, ${color} 12%, var(--bg-primary))`, color, fontWeight: 700, fontSize: 11 };
 };

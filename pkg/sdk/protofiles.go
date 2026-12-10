@@ -5,10 +5,9 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/bufbuild/protocompile"
-	"google.golang.org/protobuf/reflect/protodesc"
-	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/descriptorpb"
+
+	"github.com/bavix/gripmock/v3/internal/infra/protobundle"
 )
 
 // compileProtoFiles compiles .proto source files into a FileDescriptorSet
@@ -34,43 +33,13 @@ func compileProtoFiles(ctx context.Context, paths []string) (*descriptorpb.FileD
 		files = append(files, filepath.Base(p))
 	}
 
-	compiler := protocompile.Compiler{
-		Resolver: protocompile.WithStandardImports(&protocompile.SourceResolver{ImportPaths: roots}),
-	}
-
-	compiled, err := compiler.Compile(ctx, files...)
+	compiled, err := protobundle.Compile(ctx, protobundle.CompileParams{
+		Roots: roots,
+		Files: files,
+	})
 	if err != nil {
 		return nil, fmt.Errorf("gripmock: WithProtoFiles compile failed: %w", err)
 	}
 
-	seen := make(map[string]struct{})
-
-	var descriptors []*descriptorpb.FileDescriptorProto
-
-	for _, f := range compiled {
-		collectProtoDescriptors(f, seen, &descriptors)
-	}
-
-	return &descriptorpb.FileDescriptorSet{File: descriptors}, nil
-}
-
-// collectProtoDescriptors gathers a file descriptor and its imports depth-first.
-func collectProtoDescriptors(
-	file protoreflect.FileDescriptor,
-	seen map[string]struct{},
-	out *[]*descriptorpb.FileDescriptorProto,
-) {
-	path := file.Path()
-	if _, ok := seen[path]; ok {
-		return
-	}
-
-	seen[path] = struct{}{}
-
-	imports := file.Imports()
-	for i := range imports.Len() {
-		collectProtoDescriptors(imports.Get(i).FileDescriptor, seen, out)
-	}
-
-	*out = append(*out, protodesc.ToFileDescriptorProto(file))
+	return compiled, nil
 }

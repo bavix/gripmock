@@ -1,50 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1220"/><stop offset="100%" stop-color="#111827"/></linearGradient>
-<linearGradient id="bavix" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient>
-<linearGradient id="native" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>
-<linearGradient id="tkpd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
-</defs>
-<rect x="0" y="0" width="1100" height="560" fill="url(#bg)" rx="16"/>
-<text x="90" y="44" fill="#f9fafb" font-size="28" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-weight="700">Throughput vs Stub Count</text>
-<text x="90" y="70" fill="#9ca3af" font-size="16" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Peak requests/sec across the concurrency sweep. Higher is better</text>
-<line x1="90.0" y1="90.0" x2="1060.0" y2="90.0" stroke="#1f2937" stroke-width="1"/>
-<text x="80.0" y="95.0" text-anchor="end" fill="#9ca3af" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">46330</text>
-<line x1="90.0" y1="166.0" x2="1060.0" y2="166.0" stroke="#1f2937" stroke-width="1"/>
-<text x="80.0" y="171.0" text-anchor="end" fill="#9ca3af" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">37064</text>
-<line x1="90.0" y1="242.0" x2="1060.0" y2="242.0" stroke="#1f2937" stroke-width="1"/>
-<text x="80.0" y="247.0" text-anchor="end" fill="#9ca3af" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">27798</text>
-<line x1="90.0" y1="318.0" x2="1060.0" y2="318.0" stroke="#1f2937" stroke-width="1"/>
-<text x="80.0" y="323.0" text-anchor="end" fill="#9ca3af" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">18532</text>
-<line x1="90.0" y1="394.0" x2="1060.0" y2="394.0" stroke="#1f2937" stroke-width="1"/>
-<text x="80.0" y="399.0" text-anchor="end" fill="#9ca3af" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">9266</text>
-<line x1="90.0" y1="470.0" x2="1060.0" y2="470.0" stroke="#1f2937" stroke-width="1"/>
-<text x="80.0" y="475.0" text-anchor="end" fill="#9ca3af" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">0</text>
-<rect x="155.7" y="225.6" width="56.0" height="244.4" fill="url(#bavix)" rx="8"/>
-<text x="183.7" y="217.6" text-anchor="middle" fill="#86efac" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">29804</text>
-<rect x="223.7" y="168.6" width="56.0" height="301.4" fill="url(#native)" rx="8"/>
-<text x="251.7" y="160.6" text-anchor="middle" fill="#bfdbfe" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">36751</text>
-<rect x="291.7" y="419.0" width="56.0" height="51.0" fill="url(#tkpd)" rx="8"/>
-<text x="319.7" y="411.0" text-anchor="middle" fill="#fcd34d" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">6221</text>
-<text x="251.7" y="498" text-anchor="middle" fill="#e5e7eb" font-size="13" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">500</text>
-<rect x="479.0" y="229.0" width="56.0" height="241.0" fill="url(#bavix)" rx="8"/>
-<text x="507.0" y="221.0" text-anchor="middle" fill="#86efac" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">29386</text>
-<rect x="547.0" y="173.3" width="56.0" height="296.7" fill="url(#native)" rx="8"/>
-<text x="575.0" y="165.3" text-anchor="middle" fill="#bfdbfe" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">36174</text>
-<rect x="615.0" y="466.8" width="56.0" height="3.2" fill="url(#tkpd)" rx="8"/>
-<text x="643.0" y="458.8" text-anchor="middle" fill="#fcd34d" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">384</text>
-<text x="575.0" y="498" text-anchor="middle" fill="#e5e7eb" font-size="13" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">10k</text>
-<rect x="802.3" y="219.6" width="56.0" height="250.4" fill="url(#bavix)" rx="8"/>
-<text x="830.3" y="211.6" text-anchor="middle" fill="#86efac" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">30527</text>
-<rect x="870.3" y="153.3" width="56.0" height="316.7" fill="url(#native)" rx="8"/>
-<text x="898.3" y="145.3" text-anchor="middle" fill="#bfdbfe" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">38609</text>
-<rect x="938.3" y="468.1" width="56.0" height="1.9" fill="url(#tkpd)" rx="8"/>
-<text x="966.3" y="460.1" text-anchor="middle" fill="#fcd34d" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">32</text>
-<text x="898.3" y="498" text-anchor="middle" fill="#e5e7eb" font-size="13" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">500k</text>
-<rect x="90" y="514" width="14" height="14" fill="url(#bavix)" rx="3"/>
-<text x="112" y="526" fill="#d1fae5" font-size="13" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">bavix/gripmock (Docker)</text>
-<rect x="310" y="514" width="14" height="14" fill="url(#native)" rx="3"/>
-<text x="332" y="526" fill="#dbeafe" font-size="13" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">bavix/gripmock (native)</text>
-<rect x="530" y="514" width="14" height="14" fill="url(#tkpd)" rx="3"/>
-<text x="552" y="526" fill="#fef3c7" font-size="13" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">tkpd/gripmock (Docker)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" role="img" aria-labelledby="chart-title chart-description">
+<title id="chart-title">Throughput vs Stub Count</title>
+<desc id="chart-description">Throughput vs Stub Count. Peak requests/sec across the concurrency sweep. Higher is better. Linear scale from zero. Categories: 500, 10k, 500k.</desc>
+<rect x="0" y="0" width="1100" height="560" fill="#0B1220"/>
+<text x="90" y="48" fill="#F4F7FB" font-size="32" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-weight="700">Throughput vs Stub Count</text>
+<text x="90" y="78" fill="#B6C2D2" font-size="17" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Peak requests/sec across the concurrency sweep. Higher is better</text>
+<line x1="115.0" y1="110.0" x2="1060.0" y2="110.0" stroke="#2B394C" stroke-width="1"/>
+<text x="105.0" y="115.0" text-anchor="end" fill="#B6C2D2" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">51390</text>
+<line x1="115.0" y1="182.0" x2="1060.0" y2="182.0" stroke="#2B394C" stroke-width="1"/>
+<text x="105.0" y="187.0" text-anchor="end" fill="#B6C2D2" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">41112</text>
+<line x1="115.0" y1="254.0" x2="1060.0" y2="254.0" stroke="#2B394C" stroke-width="1"/>
+<text x="105.0" y="259.0" text-anchor="end" fill="#B6C2D2" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">30834</text>
+<line x1="115.0" y1="326.0" x2="1060.0" y2="326.0" stroke="#2B394C" stroke-width="1"/>
+<text x="105.0" y="331.0" text-anchor="end" fill="#B6C2D2" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">20556</text>
+<line x1="115.0" y1="398.0" x2="1060.0" y2="398.0" stroke="#2B394C" stroke-width="1"/>
+<text x="105.0" y="403.0" text-anchor="end" fill="#B6C2D2" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">10278</text>
+<line x1="115.0" y1="470.0" x2="1060.0" y2="470.0" stroke="#2B394C" stroke-width="1"/>
+<text x="105.0" y="475.0" text-anchor="end" fill="#B6C2D2" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">0</text>
+<rect x="176.5" y="229.8" width="56.0" height="240.2" fill="#2FBF8F" rx="3"/>
+<text x="204.5" y="221.8" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">34293</text>
+<rect x="244.5" y="174.3" width="56.0" height="295.7" fill="#6FA8FF" rx="3"/>
+<text x="272.5" y="166.3" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">42212</text>
+<rect x="312.5" y="427.1" width="56.0" height="42.9" fill="#F4B24E" rx="3"/>
+<text x="340.5" y="419.1" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">6127</text>
+<text x="272.5" y="510" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">500</text>
+<rect x="491.5" y="230.8" width="56.0" height="239.2" fill="#2FBF8F" rx="3"/>
+<text x="519.5" y="222.8" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">34149</text>
+<rect x="559.5" y="175.7" width="56.0" height="294.3" fill="#6FA8FF" rx="3"/>
+<text x="587.5" y="167.7" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">42005</text>
+<rect x="627.5" y="466.2" width="56.0" height="3.8" fill="#F4B24E" rx="3"/>
+<text x="655.5" y="458.2" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">545</text>
+<text x="587.5" y="510" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">10k</text>
+<rect x="806.5" y="226.6" width="56.0" height="243.4" fill="#2FBF8F" rx="3"/>
+<text x="834.5" y="218.6" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">34739</text>
+<rect x="874.5" y="170.0" width="56.0" height="300.0" fill="#6FA8FF" rx="3"/>
+<text x="902.5" y="162.0" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">42825</text>
+<rect x="942.5" y="469.8" width="56.0" height="0.2" fill="#F4B24E" rx="3"/>
+<text x="970.5" y="461.8" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">33</text>
+<text x="902.5" y="510" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">500k</text>
+<rect x="90" y="524" width="14" height="14" fill="#2FBF8F" rx="3"/>
+<text x="112" y="537" fill="#B6C2D2" font-size="14" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Bavix v3.24.0 (Docker)</text>
+<rect x="310" y="524" width="14" height="14" fill="#6FA8FF" rx="3"/>
+<text x="332" y="537" fill="#B6C2D2" font-size="14" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Bavix v3.24.0 (native)</text>
+<rect x="530" y="524" width="14" height="14" fill="#F4B24E" rx="3"/>
+<text x="552" y="537" fill="#B6C2D2" font-size="14" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Tokopedia v1.14.0 (Docker)</text>
 </svg>

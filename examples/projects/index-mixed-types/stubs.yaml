@@ -1,0 +1,27 @@
+- service: indexregression.MixedTypes
+  method: Check
+  input:
+    equals:
+      x: fixed
+      y: 7
+  output:
+    data:
+      result: numeric-match
+- service: indexregression.MixedTypes
+  method: Check
+  input:
+    equals:
+      x: other
+      y: "7"
+  output:
+    data:
+      result: string-decoy
+- service: indexregression.MixedTypes
+  method: Check
+  input:
+    equals:
+      x: fixed
+      y: 8
+  output:
+    data:
+      result: numeric-decoy

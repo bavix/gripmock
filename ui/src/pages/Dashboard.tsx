@@ -13,11 +13,10 @@ import { getApiUrl } from '../lib/api';
 import { colors } from '../lib/theme';
 import { dialableAddr } from '../lib/grpc';
 import {
-  Activity, ListOrdered, History, AlertTriangle, Layers,
-  Clock, Plus, Search, CheckCircle2, ShieldCheck, Copy, Plug,
-  WifiOff, RefreshCw, FlaskConical, Cpu, Users, FileUp, ArrowRight, Timer,
+  History, AlertTriangle, Layers, Clock, Plus, Search, CheckCircle2, ShieldCheck, Copy,
+  WifiOff, RefreshCw, FlaskConical, Cpu, ArrowRight, Timer,
 } from 'lucide-react';
-import { isCallOk } from '../lib/types';
+import { isCallOk, type CallRecord } from '../lib/types';
 import { CallStatusBadge } from '../components/shared/CallStatusBadge';
 
 
@@ -98,13 +97,10 @@ export function Dashboard() {
 
   if (isLoading) {
     return (
-      <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div className="card" style={{ height: 96, animation: 'pulse 1.5s ease-in-out infinite' }} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10 }}>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="card" style={{ height: 78, animation: 'pulse 1.5s ease-in-out infinite', animationDelay: `${i * 0.08}s` }} />
-          ))}
-        </div>
+      <div className="page-enter dashboard-layout" role="status" aria-label="Loading dashboard" aria-busy="true">
+        <div className="dashboard-status dashboard-skeleton" />
+        <div className="dashboard-metrics dashboard-skeleton" />
+        <div className="dashboard-panels"><div className="dashboard-chart-skeleton" /><div className="dashboard-chart-skeleton" /></div>
       </div>
     );
   }
@@ -131,73 +127,61 @@ export function Dashboard() {
   const usedPct = dash.totalStubs > 0 ? Math.round((dash.usedStubs / dash.totalStubs) * 100) : 0;
   const vlabel = versionLabel(dash.version);
 
-  const stats: { icon: typeof Layers; label: string; value: number; color: string; to?: string }[] = [
-    { icon: Layers, label: 'Services', value: dash.totalServices, color: colors.accent, to: '/services' },
-    { icon: ListOrdered, label: 'Stubs', value: dash.totalStubs, color: colors.accent, to: '/stubs' },
-    { icon: CheckCircle2, label: 'Used', value: dash.usedStubs, color: colors.success, to: '/stubs/used' },
-    { icon: Activity, label: 'Unused', value: dash.unusedStubs, color: colors.warning, to: '/stubs/unused' },
-    { icon: Users, label: 'Sessions', value: dash.totalSessions, color: '#9333ea', to: '/session' },
-    { icon: FileUp, label: 'Descriptors', value: dash.runtimeDescriptors, color: '#0891b2', to: '/descriptors' },
-    { icon: History, label: 'Calls', value: dash.totalHistory, color: colors.accent, to: '/history' },
-    { icon: AlertTriangle, label: 'Errors', value: dash.historyErrors, color: dash.historyErrors > 0 ? colors.error : 'var(--text-muted)', to: '/history' },
-  ];
-
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{
-        borderRadius: 'var(--radius-xl)', border: '1px solid var(--border)', overflow: 'hidden',
-        background: `linear-gradient(120deg, var(--accent-bg), transparent 55%), var(--bg-secondary)`,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 20px', flexWrap: 'wrap' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg)', color: 'var(--accent-text)', flexShrink: 0 }}>
-            <FlaskConical size={22} />
+    <div className="page-enter dashboard-layout">
+      <section className="dashboard-status" aria-label="Server status">
+        <div className="dashboard-status-main">
+          <div className="dashboard-identity">
+            <FlaskConical size={20} aria-hidden="true" />
+            <h1>GripMock</h1>
+            <span className="dashboard-version">{vlabel}</span>
           </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 19, fontWeight: 650, letterSpacing: '-0.01em' }}>GripMock</span>
-              <span className="badge" style={{ background: 'var(--bg-tertiary)', color: 'var(--text-secondary)', fontFamily: 'var(--mono)' }}>{vlabel}</span>
-            </div>
-            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>gRPC mock server</div>
+          <div className="dashboard-readiness">
+            <span className={`status-indicator ${dash.ready ? 'is-ready' : 'is-error'}`} aria-hidden="true" />
+            <strong>{dash.ready ? 'Operational' : 'Degraded'}</strong>
+            <span>gRPC mock server</span>
           </div>
-          <div style={{ flex: 1 }} />
-          <span style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 999, fontWeight: 650, fontSize: 12.5,
-            background: dash.ready ? 'var(--success-bg)' : 'var(--error-bg)', color: dash.ready ? colors.success : colors.error,
-          }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: dash.ready ? colors.success : colors.error }} />
-            {dash.ready ? 'Operational' : 'Degraded'}
-          </span>
+          <div className="dashboard-endpoints">
+            <h2>Endpoints</h2>
+            {dash.grpcAddr && <Endpoint proto="gRPC" addr={dash.grpcAddr} />}
+            {dash.gatewayAddr && <Endpoint proto="ConnectRPC" addr={dash.gatewayAddr} />}
+            {dash.gatewayAddr && <Endpoint proto="gRPC-Web" addr={dash.gatewayAddr} />}
+            {dash.httpAddr && <Endpoint proto="HTTP / REST" addr={dash.httpAddr} />}
+          </div>
+          <div className="dashboard-meta">
+            <MetaItem icon={Clock} label="Uptime" value={uptime} />
+            <MetaItem icon={FlaskConical} label="Runtime" value={dash.goVersion.replace(/^go/, 'Go ')} />
+            <MetaItem icon={Cpu} label="Platform" value={`${dash.goos}/${dash.goarch} · ${dash.numCPU} CPU`} />
+            <MetaItem icon={History} label="Started" value={new Date(dash.startedAt).toLocaleString()} />
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap', padding: '10px 20px', borderTop: '1px solid var(--border)' }}>
-          <MetaItem icon={Clock} label="Uptime" value={uptime} />
-          <MetaItem icon={FlaskConical} label="Runtime" value={dash.goVersion.replace(/^go/, 'Go ')} />
-          <MetaItem icon={Cpu} label="Platform" value={`${dash.goos}/${dash.goarch} · ${dash.numCPU} CPU`} />
-          <MetaItem icon={History} label="Started" value={new Date(dash.startedAt).toLocaleString()} />
-        </div>
-      </div>
+        <nav className="dashboard-actions" aria-label="Primary actions">
+          <button onClick={() => navigate('/stubs/create')} className="btn btn-primary"><Plus size={15} /> New stub</button>
+          <button onClick={() => navigate('/inspect')} className="btn"><Search size={15} /> Inspect matching</button>
+          <button onClick={() => navigate('/verify')} className="btn"><ShieldCheck size={15} /> Verify calls</button>
+          <button onClick={() => navigate('/services')} className="btn"><Layers size={15} /> Browse services</button>
+        </nav>
+      </section>
 
       {!dash.historyEnabled && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', borderRadius: 'var(--radius)', border: `1px solid ${colors.warning}40`, background: 'var(--warning-bg)', color: colors.warning, fontSize: 12.5 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', borderRadius: 'var(--radius)', border: '1px solid color-mix(in srgb, var(--warning) 25%, var(--border))', background: 'var(--warning-bg)', color: colors.warning, fontSize: 12.5 }}>
           <AlertTriangle size={15} /> Call history is disabled — History, the live feed and Verify have no data. Enable with <code>HISTORY_ENABLED=true</code>.
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10 }}>
-        {stats.map((s) => (
-          <button type="button" key={s.label} onClick={() => s.to && navigate(s.to)} className="card card-hover" style={{ cursor: 'pointer', padding: 14, display: 'flex', alignItems: 'center', gap: 12, font: 'inherit', color: 'inherit', textAlign: 'inherit', width: '100%' }}>
-            <span style={{ width: 38, height: 38, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `${s.color}1e`, color: s.color, flexShrink: 0 }}>
-              <s.icon size={18} />
-            </span>
-            <span style={{ display: 'block', minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 24, fontWeight: 700, lineHeight: 1.1 }}>{s.value}</span>
-              <span style={{ display: 'block', fontSize: 11.5, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>{s.label}</span>
-            </span>
-          </button>
-        ))}
-      </div>
+      <section className="dashboard-metrics" aria-label="Workspace overview">
+        <button type="button" className="dashboard-metric" onClick={() => navigate('/services')}><span>Services</span><strong>{dash.totalServices}</strong></button>
+        <div className="dashboard-metric-group">
+          <button type="button" className="dashboard-metric" onClick={() => navigate('/stubs')}><span>Stubs</span><strong>{dash.totalStubs}</strong></button>
+          <div className="dashboard-metric-links"><button onClick={() => navigate('/stubs/used')}>Used {dash.usedStubs}</button><button onClick={() => navigate('/stubs/unused')}>Unused {dash.unusedStubs}</button></div>
+        </div>
+        <button type="button" className="dashboard-metric" onClick={() => navigate('/history')}><span>Calls</span><strong>{dash.totalHistory}<small> · {dash.historyErrors} errors</small></strong></button>
+        <button type="button" className="dashboard-metric" onClick={() => navigate('/session')}><span>Sessions</span><strong>{dash.totalSessions}</strong></button>
+        <button type="button" className="dashboard-metric" onClick={() => navigate('/descriptors')}><span>Descriptors</span><strong>{dash.runtimeDescriptors}</strong></button>
+      </section>
 
       {dash.totalStubs > 0 && (
-        <div className="card" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div className="dashboard-usage">
           <span style={{ fontSize: 12.5, fontWeight: 600 }}>Stub usage</span>
           <div style={{ flex: 1, height: 8, borderRadius: 999, background: 'var(--bg-tertiary)', overflow: 'hidden' }}>
             <div style={{ width: `${usedPct}%`, height: '100%', borderRadius: 999, background: usedPct > 80 ? colors.warning : colors.success, transition: 'width 0.3s' }} />
@@ -206,60 +190,54 @@ export function Dashboard() {
         </div>
       )}
 
-      {/* Endpoints — where clients connect, per protocol */}
-      {(dash.grpcAddr || dash.gatewayAddr || dash.httpAddr) && (
-        <div className="card" style={{ padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 12.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Plug size={14} style={{ color: colors.accent }} /> Endpoints
-          </span>
-          {dash.grpcAddr && <Endpoint proto="gRPC" addr={dash.grpcAddr} />}
-          {dash.gatewayAddr && <Endpoint proto="ConnectRPC" addr={dash.gatewayAddr} />}
-          {dash.gatewayAddr && <Endpoint proto="gRPC-Web" addr={dash.gatewayAddr} />}
-          {dash.httpAddr && <Endpoint proto="HTTP / REST" addr={dash.httpAddr} />}
-        </div>
-      )}
-
-      {/* Latency summary (only when calls have measured durations) */}
       {dash.historyEnabled && latency.count > 0 && (
-        <div className="card" style={{ padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 12.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Timer size={14} style={{ color: colors.accent }} /> Response time
-          </span>
+        <div className="dashboard-usage dashboard-latency">
+          <span className="dashboard-usage-title"><Timer size={14} /> Response time</span>
           <LatencyStat label="avg" value={latency.avg} />
           <LatencyStat label="p95" value={latency.p95} warn={latency.p95 > 500} />
           <LatencyStat label="max" value={latency.max} warn={latency.max > 1000} />
-          <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 'auto' }}>over last {latency.count} timed calls</span>
+          <span className="dashboard-latency-note">over last {latency.count} timed calls</span>
         </div>
       )}
 
       {dash.historyEnabled && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: 10 }}>
-          <Suspense fallback={<div className="card" style={{ height: 214, animation: 'pulse 1.5s ease-in-out infinite' }} />}>
+        <div className="dashboard-panels dashboard-activity-panels">
+          <Suspense fallback={<div className="dashboard-chart-skeleton" />}>
             <CallsTrend records={trendHistory ?? []} />
           </Suspense>
-          <Suspense fallback={<div className="card" style={{ height: 214, animation: 'pulse 1.5s ease-in-out infinite' }} />}>
+          <CallActivity liveFeed={liveFeed} historyEnabled={dash.historyEnabled} navigate={navigate} />
+        </div>
+      )}
+
+      {!dash.historyEnabled && <CallActivity liveFeed={liveFeed} historyEnabled={false} navigate={navigate} />}
+
+      {dash.historyEnabled && (
+        <div className="dashboard-coverage">
+          <Suspense fallback={<div className="dashboard-chart-skeleton" />}>
             <CoverageDonut covered={coverage.covered} total={coverage.total} />
           </Suspense>
         </div>
       )}
+    </div>
+  );
+}
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button onClick={() => navigate('/stubs/create')} className="btn btn-primary"><Plus size={14} /> New stub</button>
-        <button onClick={() => navigate('/inspect')} className="btn"><Search size={14} /> Inspect matching</button>
-        <button onClick={() => navigate('/verify')} className="btn"><ShieldCheck size={14} /> Verify calls</button>
-        <button onClick={() => navigate('/services')} className="btn"><Layers size={14} /> Browse services</button>
-      </div>
-
-      <div className="card">
-        <div className="card-header" style={{ display: 'flex', alignItems: 'center' }}>
+function CallActivity({ liveFeed, historyEnabled, navigate }: {
+  liveFeed: CallRecord[];
+  historyEnabled: boolean;
+  navigate: ReturnType<typeof useNavigate>;
+}) {
+  return (
+    <section className="card" aria-label="Call activity">
+        <h2 className="card-header" style={{ display: 'flex', alignItems: 'center' }}>
           <span style={{ flex: 1 }}>Latest calls</span>
           {liveFeed.length > 0 && <button onClick={() => navigate('/history')} className="btn btn-ghost btn-sm" style={{ textTransform: 'none', letterSpacing: 0 }}>All history <ArrowRight size={12} /></button>}
-        </div>
+        </h2>
         <div style={{ maxHeight: 320, overflow: 'auto' }}>
           {liveFeed.length === 0 && (
             <div className="empty" style={{ padding: 32 }}>
               <History size={26} />
-              <span>{dash.historyEnabled ? 'No calls yet — send a gRPC request to see it here.' : 'History is disabled.'}</span>
+              <span>{historyEnabled ? 'No calls yet — send a gRPC request to see it here.' : 'History is disabled.'}</span>
             </div>
           )}
           {liveFeed.map((call, i) => {
@@ -281,8 +259,7 @@ export function Dashboard() {
               </button>
             );
           })}
-        </div>
       </div>
-    </div>
+    </section>
   );
 }

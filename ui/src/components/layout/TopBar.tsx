@@ -12,9 +12,10 @@ import { sessionOptions } from './sessionList';
 
 interface TopBarProps {
   onToggleSidebar: () => void;
+  sidebarOpen: boolean;
 }
 
-export function TopBar({ onToggleSidebar }: Readonly<TopBarProps>) {
+export function TopBar({ onToggleSidebar, sidebarOpen }: Readonly<TopBarProps>) {
   const theme = useStore((s) => s.theme);
   const setTheme = useStore((s) => s.setTheme);
   const session = useStore((s) => s.session);
@@ -76,7 +77,7 @@ export function TopBar({ onToggleSidebar }: Readonly<TopBarProps>) {
       display: 'flex', alignItems: 'center', padding: '0 8px', gap: 8,
       background: 'var(--bg-secondary)', flexShrink: 0,
     }}>
-      <button type="button" onClick={onToggleSidebar} className="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+      <button id="sidebar-toggle" type="button" onClick={onToggleSidebar} className="icon-btn" title="Toggle navigation" aria-label="Toggle navigation" aria-expanded={sidebarOpen} aria-controls="app-sidebar">
         <Menu size={16} />
       </button>
 
@@ -105,19 +106,20 @@ export function TopBar({ onToggleSidebar }: Readonly<TopBarProps>) {
 
       <div ref={menuRef} style={{ position: 'relative' }}>
         <button type="button" ref={triggerRef}
+          className="session-scope-trigger"
           onClick={() => (showMenu ? closeMenu() : setShowMenu(true))}
           aria-haspopup="dialog" aria-expanded={showMenu}
           title={session ? `Session ${session}` : 'Global scope — no session header sent'}
           style={{
             display: 'flex', alignItems: 'center', gap: 4,
             padding: '3px 8px', fontSize: 11, borderRadius: 5,
-            border: `1px solid ${session ? `${colors.accent}50` : 'var(--border)'}`,
-            background: session ? `${colors.accent}10` : 'transparent',
+            border: `1px solid ${session ? 'color-mix(in srgb, var(--accent) 31%, transparent)' : 'var(--border)'}`,
+            background: session ? 'var(--accent-bg)' : 'transparent',
             color: session ? colors.accent : 'var(--text-muted)',
             cursor: 'pointer', fontWeight: 500,
           }}>
           {session ? <Fingerprint size={12} /> : <Globe size={12} />}
-          <span style={{ maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span className="session-scope-label" style={{ maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {session ?? 'Global'}
           </span>
         </button>
@@ -127,7 +129,7 @@ export function TopBar({ onToggleSidebar }: Readonly<TopBarProps>) {
             position: 'absolute', top: '100%', right: 0, zIndex: 100,
             minWidth: 220, marginTop: 4, padding: 4,
             background: 'var(--bg-primary)', border: '1px solid var(--border)',
-            borderRadius: 6, boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+            borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)',
           }}>
             <input ref={sessionInputRef} value={sessionInput} aria-label="Session id"
               onChange={(e) => setSessionInput(e.target.value)}
@@ -174,15 +176,15 @@ export function TopBar({ onToggleSidebar }: Readonly<TopBarProps>) {
           <div ref={settingsRef} role="dialog" aria-modal="true" aria-label="Connection settings" tabIndex={-1}
             style={{
             position: 'relative', zIndex: 1,
-            width: 380, padding: 20, borderRadius: 8, background: 'var(--bg-primary)', border: '1px solid var(--border)',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column', gap: 12,
+            width: 380, maxWidth: 'calc(100vw - 24px)', padding: 20, borderRadius: 'var(--radius-lg)', background: 'var(--bg-elevated)', border: '1px solid var(--border)',
+            boxShadow: 'var(--shadow-lg)', display: 'flex', flexDirection: 'column', gap: 12,
           }}>
             <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Connection Settings</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <label htmlFor="api-url-input" style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>API URL</label>
               <input id="api-url-input" value={apiUrlInput} onChange={(e) => setApiUrlInput(e.target.value)}
                 placeholder="/api or http://host:port/api"
-                style={{ padding: '8px 10px', fontSize: 12, borderRadius: 5, border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)', outline: 'none', fontFamily: 'monospace' }} />
+                 style={{ padding: '8px 10px', fontSize: 12, borderRadius: 'var(--radius)', border: '1px solid var(--border-strong)', background: 'var(--bg-primary)', color: 'var(--text-primary)', fontFamily: 'monospace' }} />
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button type="button" onClick={() => { resetApiUrl(); setApiUrlInput(getApiUrl()); setShowSettings(false); }} style={btn('ghost', 'sm')}>Reset</button>
@@ -207,7 +209,7 @@ function SessionRow({ icon, label, active, mono, onPick }: Readonly<{
         border: 'none', textAlign: 'left',
         color: active ? colors.accent : 'var(--text-primary)',
         fontWeight: active ? 600 : 400,
-        background: active ? `${colors.accent}10` : 'transparent',
+        background: active ? 'var(--accent-bg)' : 'transparent',
         fontFamily: mono ? 'monospace' : 'inherit',
       }}>
       {icon}

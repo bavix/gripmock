@@ -11,50 +11,17 @@ import (
 )
 
 func mcpMockCall(ctx context.Context, h *RestServer, args map[string]any) (map[string]any, error) {
-	service, _ := args["service"].(string)
-	if service == "" {
-		return nil, mcpRequiredArgError("service")
-	}
-
-	method, _ := args["method"].(string)
-	if method == "" {
-		return nil, mcpRequiredArgError("method")
-	}
-
-	input, err := mcpSearchInput(args)
+	search, err := mcpSearch(h, args)
 	if err != nil {
 		return nil, err
 	}
 
-	headers, err := mcpHeadersArg(args)
-	if err != nil {
-		return nil, err
+	if search.found == nil {
+		return search.unmatched, nil
 	}
 
-	session, _ := args["session"].(string)
-
-	result, searchErr := h.budgerigar.FindByQuery(stuber.Query{
-		Service: service,
-		Method:  method,
-		Session: session,
-		Headers: headers,
-		Input:   input,
-	})
-	if searchErr != nil {
-		return mcpSearchNotMatchedResponse(searchErr), nil
-	}
-
-	found := result.Found()
-	if found == nil {
-		response := map[string]any{"matched": false}
-		if similar := result.Similar(); similar != nil {
-			response["similarStubId"] = similar.ID.String()
-		}
-
-		return response, nil
-	}
-
-	return mcpRenderMockResponse(ctx, h, found, service, method, session, input, headers, result.MatchNumber()), nil
+	return mcpRenderMockResponse(ctx, h, search.found, search.query.Service, search.query.Method,
+		search.query.Session, search.query.Input, search.query.Headers, search.matchNumber), nil
 }
 
 //nolint:cyclop,funlen

@@ -1,12 +1,229 @@
 package stuber_test
 
 import (
+	"fmt"
+	"strconv"
 	"testing"
 
 	"github.com/google/uuid"
 
 	"github.com/bavix/gripmock/v3/internal/infra/stuber"
 )
+
+func benchmarkLargeSearchStubs(nested bool) []*stuber.Stub {
+	const count = 500_000
+
+	stubs := make([]*stuber.Stub, count)
+	for i := range count {
+		input := map[string]any{"id": strconv.Itoa(i)}
+		if nested {
+			input["payload"] = map[string]any{"kind": "order"}
+		}
+
+		stubs[i] = &stuber.Stub{
+			ID:      uuid.New(),
+			Service: "bench.Service",
+			Method:  "Call",
+			Input:   stuber.InputData{Equals: input},
+		}
+	}
+
+	return stubs
+}
+
+func BenchmarkFindByQueryMiss500k(b *testing.B) {
+	budgerigar := stuber.NewBudgerigar()
+	budgerigar.PutMany(benchmarkLargeSearchStubs(false)...)
+
+	query := stuber.Query{
+		Service: "bench.Service",
+		Method:  "Call",
+		Input:   []map[string]any{{"id": "missing"}},
+	}
+
+	b.ReportAllocs()
+	b.ResetTimer()
+
+	for b.Loop() {
+		_, _ = budgerigar.FindByQuery(query)
+	}
+}
+
+func BenchmarkFirstMissAfterGlobalMutation500k(b *testing.B) {
+	budgerigar := stuber.NewBudgerigar()
+	budgerigar.PutMany(benchmarkLargeSearchStubs(false)...)
+
+	query := stuber.Query{
+		Service: "bench.Service",
+		Method:  "Call",
+		Input:   []map[string]any{{"id": "missing"}},
+	}
+
+	b.ReportAllocs()
+
+	for b.Loop() {
+		b.StopTimer()
+		budgerigar.PutMany(&stuber.Stub{
+			ID: uuid.New(), Service: query.Service, Method: query.Method,
+			Input: stuber.InputData{Equals: map[string]any{"id": "new"}},
+		})
+		b.StartTimer()
+
+		_, _ = budgerigar.FindByQuery(query)
+	}
+}
+
+func BenchmarkFindByQueryNestedEquals500k(b *testing.B) {
+	const count = 500_000
+
+	budgerigar := stuber.NewBudgerigar()
+	budgerigar.PutMany(benchmarkLargeSearchStubs(true)...)
+
+	b.Run("hit", func(b *testing.B) {
+		query := stuber.Query{
+			Service: "bench.Service",
+			Method:  "Call",
+			Input:   []map[string]any{{"id": strconv.Itoa(count - 1), "payload": map[string]any{"kind": "order"}}},
+		}
+
+		b.ReportAllocs()
+
+		for b.Loop() {
+			_, _ = budgerigar.FindByQuery(query)
+		}
+	})
+
+	b.Run("nested_miss", func(b *testing.B) {
+		query := stuber.Query{
+			Service: "bench.Service",
+			Method:  "Call",
+			Input:   []map[string]any{{"id": strconv.Itoa(count - 1), "payload": map[string]any{"kind": "invoice"}}},
+		}
+
+		b.ReportAllocs()
+
+		for b.Loop() {
+			_, _ = budgerigar.FindByQuery(query)
+		}
+	})
+}
+
+func BenchmarkFindByQueryMixedCreateOrder500k(b *testing.B) {
+	const count = 500_000
+
+	const orderCount = count / 2
+
+	stubs := make([]*stuber.Stub, count)
+	for i := range orderCount {
+		stubs[i] = &stuber.Stub{
+			ID:      uuid.New(),
+			Service: "EcommerceService",
+			Method:  "CreateOrder",
+			Input: stuber.InputData{Equals: map[string]any{
+				"user_id":        fmt.Sprintf("user-%06d", i%(orderCount/4)),
+				"payment_method": []string{"card", "wallet", "bank_transfer"}[i%3],
+				"items":          []any{map[string]any{"product_id": fmt.Sprintf("product-%06d", i), "quantity": 2}},
+			}},
+		}
+	}
+
+	for i := orderCount; i < count; i++ {
+		stubs[i] = &stuber.Stub{
+			ID:      uuid.New(),
+			Service: "EcommerceService",
+			Method:  "GetProduct",
+			Input:   stuber.InputData{Equals: map[string]any{"product_id": fmt.Sprintf("product-%06d", i)}},
+		}
+	}
+
+	budgerigar := stuber.NewBudgerigar()
+	budgerigar.PutMany(stubs...)
+
+	query := stuber.Query{
+		Service: "EcommerceService",
+		Method:  "CreateOrder",
+		Input: []map[string]any{{
+			"user_id":        "user-000000",
+			"payment_method": "card",
+			"items":          []any{map[string]any{"product_id": "product-000000", "quantity": 2}},
+		}},
+	}
+
+	result, err := budgerigar.FindByQuery(query)
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	if result.Found() == nil {
+		b.Fatal("CreateOrder fixture did not match")
+	}
+
+	b.ReportAllocs()
+	b.ResetTimer()
+
+	for b.Loop() {
+		_, _ = budgerigar.FindByQuery(query)
+	}
+}
+
+func BenchmarkLoadStubs500k(b *testing.B) {
+	stubs := benchmarkLargeSearchStubs(true)
+
+	b.ReportAllocs()
+	b.ResetTimer()
+
+	for b.Loop() {
+		budgerigar := stuber.NewBudgerigar()
+		budgerigar.PutMany(stubs...)
+	}
+}
+
+func BenchmarkDeleteSession(b *testing.B) {
+	const count = 10_000
+
+	b.Run("shared_bucket", func(b *testing.B) {
+		benchmarkDeleteSession(b, count, false)
+	})
+
+	b.Run("many_buckets", func(b *testing.B) {
+		benchmarkDeleteSession(b, count, true)
+	})
+}
+
+func benchmarkDeleteSession(b *testing.B, count int, manyBuckets bool) {
+	b.Helper()
+
+	b.ReportAllocs()
+
+	for b.Loop() {
+		b.StopTimer()
+
+		budgerigar := stuber.NewBudgerigar()
+
+		stubs := make([]*stuber.Stub, count)
+		for i := range count {
+			service := "bench.Service"
+			method := "Call"
+
+			if manyBuckets {
+				service = "bench.Service" + strconv.Itoa(i)
+				method = "Call" + strconv.Itoa(i)
+			}
+
+			stubs[i] = &stuber.Stub{
+				ID:      uuid.New(),
+				Service: service,
+				Method:  method,
+				Session: "delete",
+			}
+		}
+
+		budgerigar.PutMany(stubs...)
+
+		b.StartTimer()
+		budgerigar.DeleteSession("delete")
+	}
+}
 
 // BenchmarkPutMany measures the performance of inserting multiple Stub values.
 func BenchmarkPutMany(b *testing.B) {

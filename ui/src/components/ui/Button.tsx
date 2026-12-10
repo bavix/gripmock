@@ -11,10 +11,9 @@ interface BtnProps {
 }
 
 export function Button({ children, onClick, variant = 'default', size = 'sm', disabled, style, className }: Readonly<BtnProps>) {
-  const cls = ['btn', variant !== 'default' ? `btn-${variant}` : '', className].filter(Boolean).join(' ');
-  const sizeStyle = size === 'sm' ? { padding: '4px 10px', fontSize: 12 } : { padding: '6px 14px', fontSize: 13 };
+  const cls = ['btn', size === 'sm' ? 'btn-sm' : '', variant !== 'default' ? `btn-${variant}` : '', className].filter(Boolean).join(' ');
   return (
-    <button type="button" className={cls} onClick={onClick} disabled={disabled} style={{ ...sizeStyle, ...style }}>
+    <button type="button" className={cls} onClick={onClick} disabled={disabled} style={style}>
       {children}
     </button>
   );

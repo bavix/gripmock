@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, LayoutGrid, List, X, Copy, Check, Edit3, Play, Filter, Download, Trash2, Loader2, Upload } from 'lucide-react';
+import { Plus, Search, List, Table, X, Copy, Check, Edit3, Play, Filter, Download, Trash2, Loader2, Upload, ChevronDown } from 'lucide-react';
 import { SlideOver } from '../components/shared/SlideOver';
 import { ImportStubs } from '../features/stubs/ImportStubs';
 import { api } from '../lib/api';
@@ -12,7 +12,7 @@ import { useServices } from '../hooks/useServices';
 import { useSmartSearch, isUuid } from '../hooks/useSearch';
 import { btn, colors } from '../lib/theme';
 import type { Stub } from '../lib/types';
-import { compactPreview, prettyJson, matcherTypes, MATCHER_COLORS, outputKind, outputTemplate, stubRequestExample, streamKind, hasContent, requestMessages, responseMessages, matcherEntries, stubRestoreBody } from '../lib/stub';
+import { compactPreview, prettyJson, matcherTypes, outputKind, outputTemplate, stubRequestExample, streamKind, requestMessages, responseMessages, matcherEntries, stubRestoreBody } from '../lib/stub';
 import { stashClone } from '../lib/clone';
 import { DataTable } from '../components/table/DataTable';
 import { stubCountLabel } from './stubCount';
@@ -22,10 +22,8 @@ import type { Column } from '../components/table/tableFeatures';
 interface Props { filter?: string; }
 
 const MATCHER_TYPES = ['equals', 'contains', 'matches', 'glob', 'anyOf', 'any'] as const;
-const CARDS_PAGE = 60;
+const LIST_PAGE = 60;
 const TABLE_PAGE = 50;
-const smallBtn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 3, padding: '3px 8px', fontSize: 11, borderRadius: 4, cursor: 'pointer', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-secondary)' };
-
 function LoadMoreSentinel({ onVisible, active }: { onVisible: () => void; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -44,7 +42,7 @@ export function StubsList({ filter }: Props) {
   const navigate = useNavigate();
   const toast = useToast();
   const [params] = useSearchParams();
-  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [viewMode, setViewMode] = useState<'list' | 'table'>('list');
   const [searchText, setSearchText] = useState(params.get('q') || '');
   const [svcFilter, setSvcFilter] = useState(params.get('service') || '');
   const [methodFilter, setMethodFilter] = useState(params.get('method') || '');
@@ -89,7 +87,7 @@ export function StubsList({ filter }: Props) {
 
   // Main view is server-paginated (thousands-scale). Used/unused endpoints
   // have no pagination — they keep the legacy full fetch.
-  const infinite = useInfiniteStubs(filters, CARDS_PAGE);
+  const infinite = useInfiniteStubs(filters, LIST_PAGE);
   const tablePage = useStubsPage(filters, TABLE_PAGE, page * TABLE_PAGE);
   const legacy = useQuery({
     queryKey: ['stubs', filter],
@@ -100,17 +98,17 @@ export function StubsList({ filter }: Props) {
 
   const isMain = !filter;
   const all: Stub[] | undefined = isMain
-    ? (viewMode === 'cards'
+    ? (viewMode === 'list'
         ? infinite.data?.pages.flatMap((p) => p.data)
         : tablePage.data?.data)
     : legacy.data;
   const total = isMain
-    ? (viewMode === 'cards'
+      ? (viewMode === 'list'
         ? infinite.data?.pages[0]?.total ?? 0
         : tablePage.data?.total ?? 0)
     : legacy.data?.length ?? 0;
   const isLoading = isMain
-    ? (viewMode === 'cards' ? infinite.isLoading : tablePage.isLoading)
+    ? (viewMode === 'list' ? infinite.isLoading : tablePage.isLoading)
     : legacy.isLoading;
 
   const deleteMut = useMutation({
@@ -227,13 +225,13 @@ export function StubsList({ filter }: Props) {
 
   const shared = (
     <>
-      <CardsHeader total={total} shownCount={shownCards.length} clientFiltered={clientFiltered} filters={filters} filter={filter} viewMode={viewMode} setViewMode={setViewMode} navigate={navigate} onDeleteAllUnused={() => bulkDelete(filtered)} unusedCount={filter === 'unused' ? filtered.length : 0} />
+      <StubsHeader total={total} shownCount={shownCards.length} clientFiltered={clientFiltered} filters={filters} filter={filter} viewMode={viewMode} setViewMode={setViewMode} navigate={navigate} onDeleteAllUnused={() => bulkDelete(filtered)} unusedCount={filter === 'unused' ? filtered.length : 0} />
       <SearchRow searchText={searchText} setSearchText={setSearchText} showFilters={showFilters} setShowFilters={setShowFilters} hasFilters={hasFilters} onSmartSearch={handleSearchChange} smartSearching={smartSearching} />
       <MatcherChips activeMatchers={activeMatchers} toggleMatcher={toggleMatcher} setActiveMatchers={setActiveMatchers} />
       {showFilters && <FilterRow svcFilter={svcFilter} setSvcFilter={setSvcFilter} methodFilter={methodFilter} setMethodFilter={setMethodFilter} srcFilter={srcFilter} setSrcFilter={setSrcFilter} services={services} methodsByService={methodsByService} />}
       <FilterBadges svcFilter={svcFilter} methodFilter={methodFilter} activeMatchers={activeMatchers} clearAll={clearAllFilters} toggleMatcher={toggleMatcher} onRemoveSvc={() => setSvcFilter('')} onRemoveMethod={() => setMethodFilter('')} />
       {smartResults && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--accent)', background: `${colors.accent}08`, fontSize: 11, color: 'var(--text-secondary)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--accent)', background: 'var(--accent-bg)', fontSize: 11, color: 'var(--text-secondary)' }}>
           <span>Search: <strong>{smartResults.results.length}</strong> stubs match <code style={{ background: 'var(--bg-tertiary)', padding: '1px 6px', borderRadius: 3 }}>{smartResults.query}</code></span>
           <div style={{ flex: 1 }} />
           <button onClick={() => { setSmartResults(null); setSearchText(''); setServerQ(''); }} className="btn btn-ghost" style={{ fontSize: 11, padding: '2px 8px', color: colors.accent }}>Clear</button>
@@ -242,34 +240,40 @@ export function StubsList({ filter }: Props) {
     </>
   );
 
-  if (viewMode === 'cards') {
+  if (viewMode === 'list') {
     return (
-      <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="page-enter stubs-page">
         {shared}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 6 }}>
-          {shownCards.map((s) => <StubCard key={s.id} stub={s} onDelete={(st) => deleteMut.mutate(st)} expandedId={expandedId} setExpandedId={setExpandedId} navigate={navigate} methodType={mtOf(s)} />)}
+        <div className="stub-list" role="list" aria-label="Stubs">
+          {shownCards.map((s) => <StubRow key={s.id} stub={s} onDelete={(st) => deleteMut.mutate(st)} expandedId={expandedId} setExpandedId={setExpandedId} navigate={navigate} methodType={mtOf(s)} />)}
         </div>
+        {isLoading && <div className="empty" role="status" style={{ padding: 24 }}><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading stubs…</div>}
         {isMain && !smartResults && <LoadMoreSentinel onVisible={loadMore} active={!!infinite.hasNextPage} />}
         {infinite.isFetchingNextPage && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 12, color: 'var(--text-muted)', fontSize: 12 }}>
             <Loader2 size={13} className="animate-spin" /> Loading more…
           </div>
         )}
-        {!isLoading && shownCards.length === 0 && <div className="empty" style={{ padding: 32 }}>No stubs found</div>}
+        {!isLoading && shownCards.length === 0 && (
+          <div className="empty" role="status" style={{ padding: 24 }}>
+            <span>{hasFilters ? 'No stubs match these filters' : 'No stubs found'}</span>
+            {hasFilters && <button type="button" className="btn btn-sm" onClick={clearAllFilters}>Clear filters</button>}
+          </div>
+        )}
       </div>
     );
   }
 
   const columns = makeColumns(selected, setSelected);
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="page-enter stubs-page">
       {shared}
       {selected.size > 0 && (
-        <div style={{ padding: '5px 10px', borderRadius: 6, background: `${colors.accent}10`, border: '1px solid var(--accent)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ padding: '5px 10px', borderRadius: 6, background: 'var(--accent-bg)', border: '1px solid var(--accent)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span>{selected.size} selected</span>
-          <button onClick={() => setSelected(new Set())} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4, border: '1px solid var(--border)', background: 'var(--bg-primary)', cursor: 'pointer' }}>Clear</button>
-          <button onClick={() => bulkDelete(all?.filter((s) => selected.has(s.id)) ?? [])}
-            style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4, border: '1px solid var(--error)', background: `${colors.error}10`, color: colors.error, cursor: 'pointer' }}>Delete {selected.size}</button>
+          <button onClick={() => setSelected(new Set())} className="btn btn-sm btn-ghost">Clear</button>
+          <button onClick={() => bulkDelete(all?.filter((s) => selected.has(s.id)) ?? [])} className="btn btn-sm btn-ghost"
+            style={{ borderColor: 'var(--error)', background: 'var(--error-bg)', color: colors.error }}>Delete {selected.size}</button>
         </div>
       )}
       <DataTable data={filtered} columns={columns} loading={isLoading} getRowId={(s) => s.id} emptyMessage={isLoading ? 'Loading...' : 'No stubs'}
@@ -291,7 +295,7 @@ function makeColumns(selected: Set<string>, setSelected: (fn: (prev: Set<string>
     { id: 'type', header: 'Type', cell: (info) => (
       <span style={{ display: 'inline-flex', gap: 3, flexWrap: 'wrap' }}>
         {matcherTypes(info.row.original).map((t) => (
-          <span key={t} style={{ fontSize: 11, padding: '0 5px', borderRadius: 3, fontWeight: 600, background: `${MATCHER_COLORS[t] || '#64748b'}18`, color: MATCHER_COLORS[t] || '#64748b' }}>{t}</span>
+          <span key={t} style={{ fontSize: 12, padding: '1px 6px', borderRadius: 4, fontWeight: 500, background: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>{t}</span>
         ))}
       </span>
     )},
@@ -308,7 +312,7 @@ function makeColumns(selected: Set<string>, setSelected: (fn: (prev: Set<string>
       const o = info.row.original.output;
       if (o?.error || (o?.code ?? 0) > 0) return <span style={{ fontSize: 11, color: colors.error, fontFamily: 'monospace' }}>error {o?.code}</span>;
       return <span style={{ fontSize: 11, color: 'var(--text-secondary)', fontFamily: 'monospace' }} title={res[0] ? (prettyJson(res[0]) || undefined) : undefined}>
-        {res.length > 1 && <span style={{ color: '#06b6d4' }}>{res.length}× </span>}{res.length ? compactPreview(res[0]) : '—'}
+        {res.length > 1 && <span style={{ color: 'var(--text-muted)' }}>{res.length}× </span>}{res.length ? compactPreview(res[0]) : '—'}
       </span>;
     }},
   ];
@@ -335,9 +339,9 @@ async function exportAll(filters: StubListFilters, filter: string | undefined) {
   downloadStubs(stubs ?? [], filter ? `stubs-${filter}` : 'stubs');
 }
 
-function CardsHeader({ total, shownCount, clientFiltered, filters, filter, viewMode, setViewMode, navigate, onDeleteAllUnused, unusedCount }: {
+function StubsHeader({ total, shownCount, clientFiltered, filters, filter, viewMode, setViewMode, navigate, onDeleteAllUnused, unusedCount }: {
   total: number; shownCount: number; clientFiltered: boolean; filters: StubListFilters; filter?: string;
-  viewMode: string; setViewMode: (v: 'cards'|'table') => void; navigate: (p: string) => void;
+  viewMode: string; setViewMode: (v: 'list'|'table') => void; navigate: (p: string) => void;
   onDeleteAllUnused: () => void; unusedCount: number;
 }) {
   const [importOpen, setImportOpen] = useState(false);
@@ -355,8 +359,10 @@ function CardsHeader({ total, shownCount, clientFiltered, filters, filter, viewM
         )}
         {!filter && <button onClick={() => setImportOpen(true)} className="icon-btn" title="Import stubs from JSON/YAML"><Upload size={15} /></button>}
         <button onClick={() => exportAll(filters, filter)} className="icon-btn" title="Export all matching stubs as JSON" disabled={total === 0}><Download size={15} /></button>
-        <button onClick={() => setViewMode('cards')} className={`icon-btn ${viewMode === 'cards' ? 'active' : ''}`} title="Cards"><LayoutGrid size={15} /></button>
-        <button onClick={() => setViewMode('table')} className={`icon-btn ${viewMode === 'table' ? 'active' : ''}`} title="Table"><List size={15} /></button>
+        <div role="group" aria-label="Stub view" className="stub-view-switch">
+          <button onClick={() => setViewMode('list')} className={`icon-btn ${viewMode === 'list' ? 'active' : ''}`} aria-label="List" aria-pressed={viewMode === 'list'} title="List"><List size={15} /></button>
+          <button onClick={() => setViewMode('table')} className={`icon-btn ${viewMode === 'table' ? 'active' : ''}`} aria-label="Table" aria-pressed={viewMode === 'table'} title="Table"><Table size={15} /></button>
+        </div>
         {!filter && <button onClick={() => navigate('/stubs/create')} style={btn('primary', 'sm')}><Plus size={13} /> New</button>}
       </div>
       <SlideOver open={importOpen} onClose={() => setImportOpen(false)} title="Import stubs" width="560px">
@@ -373,16 +379,18 @@ function SearchRow({ searchText, setSearchText, showFilters, setShowFilters, has
 }) {
   return (
     <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-      <div style={{ position: 'relative', flex: 1 }}>
-        <Search size={13} style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-        <input value={searchText} onChange={(e) => (onSmartSearch ? onSmartSearch(e.target.value) : setSearchText(e.target.value))}
-          placeholder="Search by service, method, ID, or payload content..."
-          style={{ width: '100%', padding: '7px 8px 7px 30px', fontSize: 12, borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)', outline: 'none' }} />
+        <div className="search" style={{ flex: 1 }}>
+          <Search size={13} style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+          <input type="search" role="searchbox" aria-label="Search stubs" value={searchText} onChange={(e) => (onSmartSearch ? onSmartSearch(e.target.value) : setSearchText(e.target.value))}
+            placeholder="Search by service, method, ID, or payload content..."
+            className="input" />
         {smartSearching && <span style={{ position: 'absolute', right: 32, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--text-muted)' }}>searching...</span>}
       </div>
       <button onClick={() => setShowFilters(!showFilters)}
         className="icon-btn"
-        style={{ color: showFilters || hasFilters ? colors.accent : 'var(--text-muted)', background: hasFilters ? `${colors.accent}10` : 'transparent' }}>
+        aria-label="Toggle filters"
+        aria-expanded={showFilters}
+        style={{ color: showFilters || hasFilters ? colors.accent : 'var(--text-muted)', background: hasFilters ? 'var(--accent-bg)' : 'transparent' }}>
         <Filter size={14} />
       </button>
     </div>
@@ -391,19 +399,19 @@ function SearchRow({ searchText, setSearchText, showFilters, setShowFilters, has
 
 function MatcherChips({ activeMatchers, toggleMatcher, setActiveMatchers }: { activeMatchers: Set<string>; toggleMatcher: (t: string) => void; setActiveMatchers: React.Dispatch<React.SetStateAction<Set<string>>> }) {
   return (
-    <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+    <div role="group" aria-label="Filter by matcher" className="matcher-filter-list">
       {MATCHER_TYPES.map((t) => {
         const active = activeMatchers.has(t);
         return (
-          <button key={t} onClick={() => toggleMatcher(t)}
-            style={{ padding: '2px 8px', fontSize: 11, borderRadius: 4, cursor: 'pointer', border: 'none', outline: 'none',
-              background: active ? MATCHER_COLORS[t] : `${MATCHER_COLORS[t]}18`, color: active ? '#fff' : MATCHER_COLORS[t], fontWeight: active ? 600 : 400 }}>
+          <button key={t} className="matcher-filter-chip" onClick={() => toggleMatcher(t)}
+            aria-pressed={active}
+          >
             {t}
           </button>
         );
       })}
       {activeMatchers.size > 0 && (
-        <button onClick={() => setActiveMatchers(new Set<string>())} style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, border: 'none', background: 'transparent', color: colors.error, cursor: 'pointer' }}>Clear</button>
+        <button onClick={() => setActiveMatchers(new Set<string>())} className="btn btn-sm btn-ghost" style={{ color: colors.error }}>Clear</button>
       )}
     </div>
   );
@@ -462,20 +470,20 @@ function FilterBadges({ svcFilter, methodFilter, activeMatchers, clearAll, toggl
   [...activeMatchers].forEach((t) => chips.push({ label: t, onRemove: () => toggleMatcher(t) }));
   if (chips.length === 0) return null;
   return (
-    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
+    <div className="filter-badges" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
       {chips.map((c, i) => (
-        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11, padding: '2px 6px', borderRadius: 4, background: `${colors.accent}12`, color: colors.accent, fontWeight: 500 }}>
-          {c.label} <X size={10} style={{ cursor: 'pointer' }} onClick={c.onRemove} />
+          <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 12, padding: '2px 6px', borderRadius: 4, background: 'var(--accent-bg)', color: 'var(--accent-text)', fontWeight: 500 }}>
+          {c.label} <button type="button" aria-label={`Remove ${c.label} filter`} onClick={c.onRemove}><X size={12} /></button>
         </span>
       ))}
-      <button onClick={clearAll} style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, border: 'none', background: 'transparent', color: colors.error, cursor: 'pointer' }}>Clear all</button>
+      <button onClick={clearAll} className="btn btn-sm btn-ghost" style={{ color: colors.error }}>Clear all</button>
     </div>
   );
 }
 
 function StreamTag({ methodType }: { methodType?: string }) {
   const k = streamKind(methodType);
-  return <span className="badge" style={{ background: `${k.color}1e`, color: k.color }} title={k.full}>{k.label}</span>;
+  return <span className="badge stub-stream-tag" title={k.full}>{k.label}</span>;
 }
 
 function testLink(stub: Stub): string {
@@ -483,44 +491,28 @@ function testLink(stub: Stub): string {
   return `/stubs/test?service=${encodeURIComponent(stub.service)}&method=${encodeURIComponent(stub.method)}&id=${encodeURIComponent(stub.id)}&payload=${encodeURIComponent(ex.payload)}&headers=${encodeURIComponent(ex.headers)}`;
 }
 
-function StubCard({ stub, onDelete, expandedId, setExpandedId, navigate, methodType }: { stub: Stub; onDelete: (s: Stub) => void; expandedId: string | null; setExpandedId: (id: string | null) => void; navigate: (p: string) => void; methodType?: string }) {
+function StubRow({ stub, onDelete, expandedId, setExpandedId, navigate, methodType }: { stub: Stub; onDelete: (s: Stub) => void; expandedId: string | null; setExpandedId: (id: string | null) => void; navigate: (p: string) => void; methodType?: string }) {
   const expanded = expandedId === stub.id;
   const types = matcherTypes(stub);
-  const color = MATCHER_COLORS[types[0] || 'any'] || '#64748b';
   const out = outputKind(stub);
-  const hasHeaders = hasContent(stub.headers);
   const reqMsgs = requestMessages(stub);
-  const resMsgs = responseMessages(stub);
   const firstMatcher = reqMsgs[0] ? (matcherEntries(reqMsgs[0])[0]?.value ?? reqMsgs[0]) : undefined;
-  const inPreview = reqMsgs.length === 0 ? 'any request' : compactPreview(firstMatcher, 42);
+  const inPreview = reqMsgs.length === 0 ? 'any request' : compactPreview(firstMatcher, 64);
   const inTitle = reqMsgs.length ? (prettyJson(firstMatcher) || undefined) : undefined;
+  const detailsId = `stub-details-${stub.id}`;
   return (
-    <div style={{ borderRadius: 8, border: `1px solid ${expanded ? color : 'var(--border)'}`, borderLeft: `3px solid ${color}`, background: expanded ? `${color}05` : 'var(--bg-secondary)', overflow: 'hidden' }}>
-      <button type="button" onClick={() => setExpandedId(expanded ? null : stub.id)} style={{ padding: '8px 10px', cursor: 'pointer', display: 'block', width: '100%', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textAlign: 'inherit' }}>
-        <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <code style={{ fontSize: 11, color: 'var(--text-muted)' }} title={stub.id}>{stub.id.slice(0, 8)}</code>
-          <span style={{ fontSize: 11, padding: '1px 5px', borderRadius: 3, background: '#64748b18', color: '#64748b', fontWeight: 500 }}>{stub.source || '—'}</span>
-        </span>
-        <span style={{ fontSize: 12, fontWeight: 600, marginTop: 2, display: 'flex', alignItems: 'center', gap: 5 }}>
+    <div className="stub-row" role="listitem">
+      <button type="button" className="stub-row-summary" onClick={() => setExpandedId(expanded ? null : stub.id)} aria-label={`${stub.service}/${stub.method}`} aria-expanded={expanded} aria-controls={detailsId}>
+        <span className="stub-row-method">
           <StreamTag methodType={methodType} />
-          <span>{stub.service}/{stub.method}</span>
+          <strong title={`${stub.service}/${stub.method}`}>{stub.service}/{stub.method}</strong>
+          <code title={stub.id}>{stub.id.slice(0, 8)}</code>
         </span>
-        <span style={{ display: 'flex', gap: 8, fontSize: 11, color: 'var(--text-muted)', marginTop: 4, flexWrap: 'wrap' }}>
-          <span>Prio <strong style={{ color: 'var(--text-secondary)' }}>{stub.priority}</strong></span>
-          <span>Times <strong style={{ color: 'var(--text-secondary)' }}>{stub.options?.times ?? '∞'}</strong></span>
-          {reqMsgs.length > 1 && <span style={{ color: 'var(--accent-text)' }}>{reqMsgs.length} req msgs</span>}
-          {resMsgs.length > 1 && <span style={{ color: '#06b6d4' }}>{resMsgs.length} resp msgs</span>}
-        </span>
-        <span style={{ display: 'block', fontSize: 11, color: 'var(--text-secondary)', fontFamily: 'monospace', marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={inTitle}>
-          <span style={{ color: 'var(--text-muted)' }}>{reqMsgs.length > 1 ? 'req[0] ' : 'in '}</span>{inPreview}
-        </span>
-        <span style={{ display: 'flex', gap: 4, marginTop: 5, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 11, padding: '1px 6px', borderRadius: 4, fontWeight: 500, background: `${out.color}18`, color: out.color }}>{out.label}</span>
-          {types.map((t) => <span key={t} style={{ fontSize: 11, padding: '1px 5px', borderRadius: 3, fontWeight: 600, background: `${MATCHER_COLORS[t] || '#64748b'}18`, color: MATCHER_COLORS[t] || '#64748b' }}>{t}</span>)}
-          {hasHeaders && <span style={{ fontSize: 11, padding: '1px 5px', borderRadius: 3, fontWeight: 600, background: '#06b6d418', color: '#06b6d4' }}>headers</span>}
-        </span>
+        <span className="stub-row-request" title={inTitle}><span>{reqMsgs.length > 1 ? `Request ${reqMsgs.length}×` : 'Request'}</span><code>{inPreview}</code></span>
+        <span className="stub-row-matchers"><span className="stub-response-state" data-error={!!(stub.output?.error || (stub.output?.code ?? 0) > 0)}>{out.label}</span>{types.map((type) => <span key={type}>{type}</span>)}</span>
+        <span className="stub-row-meta">{stub.source || '—'} · priority {stub.priority} · {stub.options?.times ?? '∞'}× <ChevronDown size={15} aria-hidden="true" /></span>
       </button>
-      {expanded && <div style={{ borderTop: '1px solid var(--border)', padding: 10 }}><ExpandedContent stub={stub} navigate={navigate} onDelete={onDelete} methodType={methodType} /></div>}
+      {expanded && <div id={detailsId} className="stub-row-details"><ExpandedContent stub={stub} navigate={navigate} onDelete={onDelete} methodType={methodType} /></div>}
     </div>
   );
 }
@@ -553,7 +545,7 @@ function ExpandedContent({ stub, navigate, onDelete, methodType }: { stub: Stub;
         <span style={{ flexShrink: 0 }}>ID:</span> <CopyableId id={stub.id} />
       </div>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', color: 'var(--text-muted)', alignItems: 'center' }}>
-        <span>Type: <strong style={{ color: k.color }}>{k.full}</strong></span>
+        <span>Type: <strong style={{ color: 'var(--text-primary)' }}>{k.full}</strong></span>
         <span>Priority: <strong style={{ color: 'var(--text-primary)' }}>{stub.priority}</strong></span>
         <span>Times: <strong style={{ color: 'var(--text-primary)' }}>{stub.options?.times ?? '∞'}</strong></span>
       </div>
@@ -571,10 +563,10 @@ function ExpandedContent({ stub, navigate, onDelete, methodType }: { stub: Stub;
           ? <div style={{ fontSize: 11, color: 'var(--text-muted)', fontStyle: 'italic' }}>empty</div>
           : resMsgs.map((r, i) => <pre key={i} className="json-block">{resStream ? `# ${i + 1}\n` : ''}{prettyJson(r) || JSON.stringify(r, null, 2)}</pre>)}
       <div style={{ display: 'flex', gap: 6 }}>
-        <button onClick={() => navigate(`/stubs/${stub.id}`)} style={smallBtn}><Edit3 size={11} /> View</button>
-        <button onClick={() => { stashClone(stub); navigate('/stubs/create?clone=1'); }} style={smallBtn}><Copy size={11} /> Clone</button>
-        <button onClick={() => navigate(testLink(stub))} style={smallBtn}><Play size={11} /> Test</button>
-        {stub.source !== 'file' && <button onClick={() => onDelete(stub)} style={{ ...smallBtn, color: colors.error, marginLeft: 'auto' }}>Delete</button>}
+        <button onClick={() => navigate(`/stubs/${stub.id}`)} className="btn btn-sm btn-ghost"><Edit3 size={11} /> View</button>
+        <button onClick={() => { stashClone(stub); navigate('/stubs/create?clone=1'); }} className="btn btn-sm btn-ghost"><Copy size={11} /> Clone</button>
+        <button onClick={() => navigate(testLink(stub))} className="btn btn-sm btn-ghost"><Play size={11} /> Test</button>
+        {stub.source !== 'file' && <button onClick={() => onDelete(stub)} className="btn btn-sm btn-ghost" style={{ color: colors.error, marginLeft: 'auto' }}>Delete</button>}
       </div>
     </div>
   );

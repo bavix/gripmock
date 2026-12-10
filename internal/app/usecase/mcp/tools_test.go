@@ -110,6 +110,30 @@ func TestListRuntimeToolsContainsStubAndInspectTools(t *testing.T) {
 	}
 }
 
+func TestStubCallToolsShareInputSchema(t *testing.T) {
+	t.Parallel()
+
+	schemas := map[string]map[string]any{}
+
+	for _, tool := range mcpusecase.ListRuntimeTools() {
+		name, _ := tool["name"].(string)
+		switch name {
+		case mcpusecase.ToolStubsSearch, mcpusecase.ToolMockCall,
+			mcpusecase.ToolStubsUpsert, mcpusecase.ToolStubsValidate,
+			mcpusecase.ToolStubsGet, mcpusecase.ToolStubsDelete:
+			schemas[name], _ = tool["inputSchema"].(map[string]any)
+		}
+	}
+
+	for _, schema := range schemas {
+		require.NotNil(t, schema)
+	}
+
+	require.Equal(t, schemas[mcpusecase.ToolStubsSearch], schemas[mcpusecase.ToolMockCall])
+	require.Equal(t, schemas[mcpusecase.ToolStubsUpsert], schemas[mcpusecase.ToolStubsValidate])
+	require.Equal(t, schemas[mcpusecase.ToolStubsGet], schemas[mcpusecase.ToolStubsDelete])
+}
+
 func TestListRuntimeToolsHasUniqueNames(t *testing.T) {
 	t.Parallel()
 

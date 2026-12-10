@@ -259,6 +259,35 @@ func TestBuildWithValidPaths(t *testing.T) {
 	require.Len(t, results, 1)
 }
 
+func TestBuildEdition2024WithEmbeddedGoogleAPIImport(t *testing.T) {
+	t.Parallel()
+
+	tempDir := t.TempDir()
+	protoFile := filepath.Join(tempDir, "service.proto")
+	require.NoError(t, os.WriteFile(protoFile, []byte(`edition = "2024";
+package example;
+import "google/api/annotations.proto";
+message Request {}
+message Response {}
+service Example {
+  rpc Get(Request) returns (Response) {
+    option (google.api.http) = { get: "/v1/example" };
+  }
+}
+`), 0o600))
+
+	sets, err := Build(t.Context(), nil, []string{protoFile}, nil)
+	require.NoError(t, err)
+	require.NotEmpty(t, sets)
+
+	names := make([]string, 0, len(sets[0].GetFile()))
+	for _, file := range sets[0].GetFile() {
+		names = append(names, file.GetName())
+	}
+
+	require.Contains(t, names, "service.proto")
+}
+
 func TestBuildWithDuplicatePaths(t *testing.T) {
 	t.Parallel()
 

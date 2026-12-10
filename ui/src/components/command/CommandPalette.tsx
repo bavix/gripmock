@@ -100,7 +100,7 @@ export function CommandPalette() {
         style={{ position: 'fixed', inset: 0, border: 'none', padding: 0, cursor: 'default', background: 'rgba(6,10,20,0.55)' }} />
       <div role="dialog" aria-modal="true" aria-label="Command palette" style={{
         position: 'relative', zIndex: 1,
-        width: 560, maxWidth: '92vw', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-xl)',
+        width: 560, maxWidth: '92vw', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-lg)',
         border: '1px solid var(--border)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderBottom: '1px solid var(--border)' }}>

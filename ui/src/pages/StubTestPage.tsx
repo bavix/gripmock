@@ -26,6 +26,8 @@ export function StubTestPage() {
     headers?: Record<string, string>; data?: unknown;
   } | null>(null);
   const { data: methodSchema } = useServiceMethod(service || null, method || null);
+  const invalidPayload = !isJsonValid(payload);
+  const invalidHeaders = !isJsonValid(headers);
 
   // Seed a create-stub form from the tested request (as an equals matcher).
   const createFromRequest = () => {
@@ -37,6 +39,8 @@ export function StubTestPage() {
   };
 
   const handleTest = async () => {
+    if (invalidPayload || invalidHeaders) return;
+
     setResult(null);
     setLoading(true);
     let data: Record<string, unknown> | undefined;
@@ -66,24 +70,27 @@ export function StubTestPage() {
   };
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <div className="page-enter stub-test-page">
+      <div className="stub-test-toolbar">
         <Button variant="ghost" onClick={() => navigate(-1)}><ArrowLeft size={14} /> Back</Button>
-        <div style={{ flex: 1 }} />
+        <div className="stub-test-toolbar-spacer" />
       </div>
 
-      <h1 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>Test Stub Matching</h1>
-      <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: 0 }}>
-        Sends <code>POST /stubs/search</code> to find which stub matches your request.
-      </p>
-
-      {service && method && (
-        <div className="chip" style={{ background: `${colors.accent}12`, color: colors.accent, fontSize: 11, alignSelf: 'flex-start' }}>
-          Testing: {service}/{method}
+      <header className="stub-test-heading">
+        <div>
+          <h1>Test Stub Matching</h1>
+          <p className="page-description">
+            Sends <code>POST /stubs/search</code> to find which stub matches your request.
+          </p>
         </div>
-      )}
+        {service && method && (
+          <div className="chip" style={{ background: 'var(--accent-bg)', color: colors.accent, fontSize: 11, alignSelf: 'flex-start' }}>
+            Testing: {service}/{method}
+          </div>
+        )}
+      </header>
 
-      <Card>
+      <Card className="stub-test-request">
         <div className="card-header">Request</div>
         <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <MethodSelect service={service} method={method}
@@ -91,27 +98,33 @@ export function StubTestPage() {
             onMethodChange={(m) => { setMethod(m); setResult(null); }} />
 
           <div>
-            <div className="section-title" style={{ marginBottom: 4 }}>Stub ID (optional)</div>
+            <label className="section-title" htmlFor="stub-test-id" style={{ display: 'block', marginBottom: 4 }}>Stub ID (optional)</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Hash size={12} style={{ color: 'var(--text-muted)' }} />
-              <input value={stubId} onChange={(e) => setStubId(e.target.value)}
+              <input id="stub-test-id" value={stubId} onChange={(e) => setStubId(e.target.value)}
                 placeholder="Filter by stub UUID"
-                className="input" style={{ width: 280, fontFamily: 'monospace', fontSize: 11 }} />
+                className="input stub-test-id-input" style={{ fontFamily: 'monospace', fontSize: 11 }} />
             </div>
           </div>
 
           <div>
-            <div className="section-title" style={{ marginBottom: 4 }}>Request Payload</div>
-            <MonacoEditor value={payload} onChange={setPayload} height={140} />
+            <div id="stub-test-payload-label" className="section-title" style={{ marginBottom: 4 }}>Request payload</div>
+            <div role="group" aria-labelledby="stub-test-payload-label" aria-describedby={invalidPayload ? 'stub-test-payload-error' : undefined}>
+              <MonacoEditor value={payload} onChange={setPayload} height={140} />
+            </div>
+            {invalidPayload && <div id="stub-test-payload-error" role="alert" className="stub-test-json-error">Request payload is not valid JSON.</div>}
           </div>
 
           <div>
-            <div className="section-title" style={{ marginBottom: 4 }}>Headers (optional)</div>
-            <MonacoEditor value={headers} onChange={setHeaders} height={80} />
+            <div id="stub-test-headers-label" className="section-title" style={{ marginBottom: 4 }}>Request headers (optional)</div>
+            <div role="group" aria-labelledby="stub-test-headers-label" aria-describedby={invalidHeaders ? 'stub-test-headers-error' : undefined}>
+              <MonacoEditor value={headers} onChange={setHeaders} height={80} />
+            </div>
+            {invalidHeaders && <div id="stub-test-headers-error" role="alert" className="stub-test-json-error">Request headers are not valid JSON.</div>}
           </div>
 
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <Button variant="primary" onClick={handleTest} disabled={!service || !method || loading}>
+          <div className="stub-test-actions">
+            <Button variant="primary" onClick={handleTest} disabled={!service || !method || loading || invalidPayload || invalidHeaders}>
               <Send size={12} /> {loading ? 'Searching...' : 'Search'}
             </Button>
             {methodSchema?.requestSchema && (
@@ -130,24 +143,24 @@ export function StubTestPage() {
       </Card>
 
       {loading && (
-        <Card><div className="card-body" style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>Searching...</div></Card>
+        <Card><div className="card-body stub-test-loading" role="status">Searching…</div></Card>
       )}
 
       {result && !loading && (() => {
         const returnsError = result.matched && result.code !== undefined && result.code > 0;
         const headColor = returnsError ? colors.warning : result.matched ? colors.success : colors.warning;
         return (
-        <Card style={{ borderColor: headColor }}>
+        <Card className="stub-test-result" style={{ borderColor: headColor }}>
           <div className="card-header">Result</div>
           <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: headColor }}>
               {result.matched ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
               {returnsError ? 'Matched — stub returns an error' : result.matched ? 'Match found' : 'No match'}
-              {result.stubId && <code style={{ fontSize: 11, background: `${headColor}18`, padding: '1px 8px', borderRadius: 4 }}>{result.stubId.slice(0, 12)}</code>}
+              {result.stubId && <code style={{ fontSize: 11, background: returnsError || !result.matched ? 'var(--warning-bg)' : 'var(--success-bg)', padding: '1px 8px', borderRadius: 4 }}>{result.stubId.slice(0, 12)}</code>}
             </div>
 
             {result.code !== undefined && result.code > 0 && (
-              <div style={{ fontSize: 11, padding: '4px 8px', borderRadius: 4, background: `${colors.error}10`, color: colors.error, display: 'inline-flex', alignItems: 'center', gap: 4, alignSelf: 'flex-start' }}>
+              <div style={{ fontSize: 11, padding: '4px 8px', borderRadius: 4, background: 'var(--error-bg)', color: colors.error, display: 'inline-flex', alignItems: 'center', gap: 4, alignSelf: 'flex-start' }}>
                 Code: {result.code} · {result.error || 'No error message'}
               </div>
             )}
@@ -156,7 +169,7 @@ export function StubTestPage() {
               <div>
                 <div className="section-title" style={{ marginBottom: 2 }}>Why it didn't match</div>
                 <pre style={jsonBlock}>{result.error}</pre>
-                <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                <div className="stub-test-result-actions">
                   <Button onClick={createFromRequest}><Plus size={12} /> Create stub from this request</Button>
                   <Button onClick={() => navigate(inspectLink({ service, method, payload }))}><Bug size={12} /> Inspect ranking</Button>
                 </div>
@@ -192,6 +205,16 @@ export function StubTestPage() {
       })()}
     </div>
   );
+}
+
+function isJsonValid(value: string) {
+  if (!value.trim()) return true;
+  try {
+    JSON.parse(value);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 const jsonBlock = {

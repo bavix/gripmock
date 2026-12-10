@@ -1,24 +1,21 @@
 import type { CSSProperties } from 'react';
 
-// Inline-style palette. Kept in hex so the `${colors.x}18` alpha-suffix trick
-// works. Values mirror the CSS custom properties in index.css so inline and
-// class-based styling stay visually consistent.
 export const colors = {
-  accent: '#5570e6',
-  success: '#1fa650',
-  error: '#e5484d',
-  warning: '#d97706',
+  accent: 'var(--accent-text)',
+  success: 'var(--success)',
+  error: 'var(--error)',
+  warning: 'var(--warning)',
 } as const;
 
 // Mirrors the .btn CSS class so `style={btn(...)}` call-sites match `className="btn"`.
 export function btn(variant: 'primary' | 'ghost' | 'default' = 'default', size: 'sm' | 'md' = 'md'): CSSProperties {
-  const pad = size === 'sm' ? { padding: '4px 9px' } : { padding: '6px 12px' };
-  const fs = size === 'sm' ? 11.5 : 12.5;
+  const pad = size === 'sm' ? { padding: '3px 8px' } : { padding: '5px 9px' };
+  const fs = size === 'sm' ? 11.5 : 13;
   const base: CSSProperties = {
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: size === 'sm' ? 4 : 6,
-    fontWeight: 550, fontSize: fs, borderRadius: 'var(--radius)', cursor: 'pointer',
+    minHeight: size === 'sm' ? 28 : 32, fontWeight: 550, fontSize: fs, borderRadius: 'var(--radius)', cursor: 'pointer',
     transition: 'background 0.12s, border-color 0.12s, color 0.12s', userSelect: 'none', whiteSpace: 'nowrap',
-    outline: 'none', textDecoration: 'none', lineHeight: 1.35,
+    outline: 'none', textDecoration: 'none', lineHeight: 1.25,
     border: '1px solid var(--border-strong)',
     ...pad,
   };

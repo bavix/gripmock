@@ -1,4 +1,4 @@
-ARG BUILDER_IMAGE=golang:1.27-alpine3.24
+ARG BUILDER_IMAGE=golang:1.27-alpine3.25
 
 FROM ${BUILDER_IMAGE} AS builder
 
@@ -20,7 +20,7 @@ COPY . .
 RUN CGO_ENABLED=${cgo} go build -o /usr/local/bin/gripmock -ldflags "-X 'github.com/bavix/gripmock/v3/internal/infra/build.Version=${version:-dev}' -X 'github.com/bavix/gripmock/v3/internal/infra/build.Commit=${commit:-unknown}' -X 'github.com/bavix/gripmock/v3/internal/infra/build.Date=${date:-}' -s -w" . \
     && chmod +x /usr/local/bin/gripmock
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 ARG cgo=1
 

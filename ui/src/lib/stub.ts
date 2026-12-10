@@ -186,8 +186,8 @@ export function matcherTypes(s: Stub): string[] {
 }
 
 export const MATCHER_COLORS: Record<string, string> = {
-  equals: '#3b82f6', contains: '#22c55e', matches: '#f59e0b',
-  glob: '#ec4899', anyOf: '#a855f7', any: '#64748b', headers: '#06b6d4',
+  equals: 'var(--accent-text)', contains: 'var(--success)', matches: 'var(--warning)',
+  glob: 'var(--accent-text)', anyOf: 'var(--warning)', any: 'var(--text-muted)', headers: 'var(--accent-text)',
 };
 
 export type OutputKind = { label: string; color: string };
@@ -213,11 +213,11 @@ export function stubRequestExample(stub: Stub): { payload: string; headers: stri
 // Short label + color for a gRPC method's streaming kind.
 export function streamKind(methodType?: string): { label: string; full: string; color: string } {
   switch (methodType) {
-    case 'server_streaming': return { label: 'SS', full: 'server streaming', color: '#9333ea' };
-    case 'client_streaming': return { label: 'CS', full: 'client streaming', color: '#d97706' };
-    case 'bidi_streaming': return { label: 'BD', full: 'bidirectional streaming', color: '#e5484d' };
-    case 'unary': return { label: 'U', full: 'unary', color: '#5570e6' };
-    default: return { label: '?', full: 'unknown', color: '#64748b' };
+    case 'server_streaming': return { label: 'SS', full: 'server streaming', color: 'var(--accent-text)' };
+    case 'client_streaming': return { label: 'CS', full: 'client streaming', color: 'var(--warning)' };
+    case 'bidi_streaming': return { label: 'BD', full: 'bidirectional streaming', color: 'var(--error)' };
+    case 'unary': return { label: 'U', full: 'unary', color: 'var(--accent-text)' };
+    default: return { label: '?', full: 'unknown', color: 'var(--text-muted)' };
   }
 }
 
@@ -252,9 +252,9 @@ export function outputTemplate(stub: Stub): string {
 // Classify a stub's output into a single badge kind.
 export function outputKind(s: Stub): OutputKind {
   const o = s.output;
-  if (Array.isArray(o?.stream) && o.stream.length) return { label: `Stream ${o.stream.length}`, color: '#06b6d4' };
-  if (o?.error || (o?.code && o.code > 0)) return { label: 'Error', color: '#ef4444' };
-  if (o?.template) return { label: 'Template', color: '#a855f7' };
-  if (o?.data !== undefined) return { label: 'Data', color: '#22c55e' };
-  return { label: 'Empty', color: '#64748b' };
+  if (Array.isArray(o?.stream) && o.stream.length) return { label: `Stream ${o.stream.length}`, color: 'var(--accent-text)' };
+  if (o?.error || (o?.code && o.code > 0)) return { label: 'Error', color: 'var(--error)' };
+  if (o?.template) return { label: 'Template', color: 'var(--warning)' };
+  if (o?.data !== undefined) return { label: 'Data', color: 'var(--success)' };
+  return { label: 'Empty', color: 'var(--text-muted)' };
 }

@@ -680,6 +680,51 @@ func TestStorageFindAllAvailableBySession(t *testing.T) {
 	require.Len(t, collectStubs(forA), 2)
 }
 
+func TestStorageDelBySessionPreservesOtherSessionIndexes(t *testing.T) {
+	t.Parallel()
+
+	s := newStorage()
+
+	targetA := newTestStub("Svc", "Method", 3)
+	targetA.Session = "delete"
+	targetA.Input.Equals = map[string]any{"key": "shared"}
+	targetB := newTestStub("Svc", "Method", 2)
+	targetB.Session = "delete"
+	targetB.Input.Equals = map[string]any{"key": "shared"}
+	targetUnindexed := newTestStub("Svc", "Method", 1)
+	targetUnindexed.Session = "delete"
+	targetUnindexed.Input.Equals = map[string]any{"nested": map[string]any{"key": "value"}}
+	targetOtherService := newTestStub("OtherSvc", "Method", 1)
+	targetOtherService.Session = "delete"
+	global := newTestStub("Svc", "Method", 5)
+	global.Input.Equals = map[string]any{"key": "shared"}
+	otherSession := newTestStub("Svc", "Method", 4)
+	otherSession.Session = "keep"
+	otherSession.Input.Equals = map[string]any{"key": "shared"}
+
+	s.upsert(targetA, targetB, targetUnindexed, targetOtherService, global, otherSession)
+
+	require.Equal(t, 4, s.delBySession("delete"))
+	require.Equal(t, map[uuid.UUID]*Stub{
+		global.ID:       global,
+		otherSession.ID: otherSession,
+	}, s.itemsByID)
+	require.Equal(t, []string{"keep"}, s.sessionsList())
+	require.Equal(t, []*Stub{global}, collectStubs(s.findByMethodAvailable("Method", "")))
+	require.Equal(t, []*Stub{global, otherSession}, collectStubs(s.findByMethodAvailable("Method", "keep")))
+
+	indexes, err := s.posByPN("Svc", "Method")
+	require.NoError(t, err)
+
+	candidates, ok := s.indexedCandidates(indexes, map[string]any{"key": "shared"})
+	require.True(t, ok)
+	require.ElementsMatch(t, []*Stub{global, otherSession}, candidates)
+
+	all, err := s.findAll("Svc", "Method")
+	require.NoError(t, err)
+	require.ElementsMatch(t, []*Stub{global, otherSession}, collectStubs(all))
+}
+
 func TestStorageFindByMethodAvailableBySession(t *testing.T) {
 	t.Parallel()
 

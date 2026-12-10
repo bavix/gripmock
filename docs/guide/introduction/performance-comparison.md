@@ -1,265 +1,188 @@
 ---
-title: Performance Comparison
+title: GripMock Performance Benchmarks
 ---
 
-# Performance Comparison
+# GripMock Performance Benchmarks
 
-`bavix/gripmock` against the original `tokopedia/gripmock`. Every number comes
-from [`bench/`](https://github.com/bavix/gripmock/tree/master/bench).
-Full run: 29 minutes.
+Bavix GripMock `v3.24.0` vs Tokopedia GripMock `v1.14.0` · gRPC throughput,
+latency, memory, and startup
 
-## Runtime architecture
+This benchmark measures three configurations with the same generated stubs,
+gRPC definitions, and `grpctestify` workloads: Bavix Docker, Bavix native
+without Docker, and Tokopedia Docker. Native is a separate reference, not a
+like-for-like Docker deployment.
 
-| | `tokopedia/gripmock` | `bavix/gripmock` |
-| --- | --- | --- |
-| Protobuf handling | `protoc` runs at startup | in-process, no code generation |
-| Server process | generated Go server compiled and spawned | single application |
-| Stub lookup | internal gRPC to HTTP hop | in-process |
-| Runtime dependencies in image | `protobuf`, `protoc-gen-go`, `protoc-gen-go-grpc` | none |
+| Key result | Measurement |
+| --- | ---: |
+| Bavix exact-match throughput at 500,000 stubs, concurrency 100 | **34,739 req/s** |
+| Bavix native exact-match throughput at 500,000 stubs, concurrency 100 | 42,825 req/s |
+| Tokopedia exact-match throughput at 500,000 stubs, concurrency 100 | 33 req/s |
+| Bavix average startup to reflection-ready, 50 launches | **0.38 s** |
+| Bavix Docker image size, unpacked Linux/amd64 | **56.05 MiB** |
 
-## Results
+## 1. Throughput and scale
 
-### Throughput
+Exact-match throughput for all three configurations. Higher is better. Bavix
+Docker vs Tokopedia Docker is the direct deployment comparison; native is a
+non-Docker reference. Stub counts are categorical, not equal numeric intervals.
 
-Peak requests per second.
+| Stubs | Bavix Docker, req/s | Bavix native, req/s | Tokopedia Docker, req/s | Bavix Docker advantage |
+| ---: | ---: | ---: | ---: | ---: |
+| 500 | 34,293 | 42,212 | 6,127 | 5.6× |
+| 10,000 | 34,149 | 42,005 | 545 | 62.6× |
+| 500,000 | 34,739 | 42,825 | 33 | 1,047.6× |
 
-| Stubs | Scenario | bavix | bavix native | tokopedia |
-| --- | --- | --- | --- | --- |
-| 500 | equals | 29 804 | 36 751 | 6 221 |
-| 500 | contains | 29 579 | 36 069 | 6 191 |
-| 500 | matches | 28 955 | 35 924 | 986 |
-| 500 | miss | 15 914 | 18 685 | 4 091 |
-| 10 000 | equals | 29 386 | 36 174 | 383 |
-| 10 000 | contains | 29 419 | 37 407 | 330 |
-| 10 000 | matches | 28 621 | 34 591 | 32 |
-| 10 000 | miss | 11 220 | 12 637 | 135 |
-| 500 000 | equals | 30 527 | 38 609 | 32 |
-| 500 000 | contains | 30 265 | 37 624 | 31 |
-| 500 000 | matches | 27 626 | 33 534 | 1 |
-| 500 000 | miss | 11 536 | 12 879 | 4 |
+These are concurrency-100 results from one run per matrix point. Bavix Docker
+throughput remains in a narrow range across the three fixture sizes. In this
+workload, Tokopedia throughput drops as the stub set grows.
 
-`bavix/gripmock` resolves a request through an index covering all three
-matcher kinds, including regular expressions that reduce to an anchored
-literal. `tokopedia/gripmock` scans the stub list.
+Tokopedia's generated gRPC handler sends each request through a local HTTP
+`/find` handler, which scans the matching service/method's stub slice. A
+no-match request cannot stop at an early candidate. Bavix performs lookup
+in-process and can narrow candidates for supported unary request shapes before
+the usual matcher verifies them. The benchmark did not profile these costs
+separately, so the measurements do not isolate the contribution of each path.
 
-![Throughput, equals matcher](/bench/throughput-equals.svg)
+## 2. Latency
 
-![Throughput, no matching stub](/bench/throughput-miss.svg)
+The latency chart is for **500 stubs**, not the 500,000-stub case. It combines
+the concurrency-1 and concurrency-100 measurements; lower is better. The
+concurrency-100 p99 values below come from that workload's concurrency-100
+measurement, not from the combined chart.
 
-Matcher kinds at 500 stubs. `tokopedia/gripmock` drops from 6 221 to 986 req/s
-on regular expressions; `bavix/gripmock` drops from 29 804 to 28 955:
+At this point, p99 is 7.79 ms for Bavix Docker, 6.84 ms for Bavix native, and
+24.28 ms for Tokopedia Docker. Do not extrapolate the chart to other stub
+counts: latency is recorded for the chart's stated workload only.
+
+## 3. CPU and memory
+
+CPU efficiency is observed requests per second divided by average CPU cores
+used. It is a throughput-per-core ratio, not a standalone CPU percentage. The
+memory chart uses average Docker `docker stats` samples for container runs and
+process RSS samples for native during `equals` at concurrency 100.
+
+![Average memory under load by stub count, with Docker stats and native RSS distinguished](/bench/memory-usage.svg)
+
+| Stubs | Bavix Docker stats avg | Bavix native RSS avg | Tokopedia Docker stats avg | Samples, Bavix / native / Tokopedia |
+| ---: | ---: | ---: | ---: | ---: |
+| 500 | 364.2 MiB | 407.8 MiB | 93.7 MiB | 10 / 19 / 11 |
+| 10,000 | 398.2 MiB | 430.0 MiB | 115.0 MiB | 10 / 19 / 11 |
+| 500,000 | 1,638.3 MiB | 1,612.4 MiB | 1,030.8 MiB | 10 / 18 / 12 |
+
+Memory figures are averages of samples from one workload run. Docker stats and
+process RSS use different accounting, so native is a reference rather than a
+direct memory-efficiency comparison. Sampling counts differ; treat values as
+observations rather than a precise ranking. Peak memory under load is higher
+than the startup footprint and should be considered when sizing deployments.
+The legacy `memory_mb` field was captured before the script verified that stubs
+had finished loading; the chart uses later workload samples.
+
+## 4. Startup and image size
+
+Startup is measured until gRPC reflection responds with one stub loaded. The
+chart summarizes 50 launches at 500 stubs.
+
+| Metric | Bavix Docker | Bavix native | Tokopedia Docker |
+| --- | ---: | ---: | ---: |
+| Startup average | 0.38 s | 0.21 s | 1.64 s |
+| Startup maximum | 0.44 s | 0.26 s | 1.92 s |
+| Unpacked Linux/amd64 image | 56.05 MiB | Not a Docker image | 721.48 MiB |
+
+![Unpacked Docker image sizes](/bench/image-size.svg)
+
+The Bavix benchmark image was built from the same Linux/amd64 executable used
+for native measurements and includes Go debug symbols. These are unpacked local
+image sizes, not compressed registry-transfer sizes. Native executable size is
+not a Docker image and is excluded.
+
+## 5. Supplementary charts and native-mode reference
+
+Native Bavix uses the same application source with `GOMAXPROCS=4`; it is not a
+like-for-like deployment comparison with either Docker image. In this run,
+native throughput was higher than Bavix Docker at concurrency 100 and lower at
+concurrency 1 for many workloads. The benchmark does not isolate container,
+scheduling, CPU-frequency, or measurement overhead, so it reports the
+difference without attributing a cause.
+
+The following benchmark charts include all three configurations. Throughput
+charts show peak requests/sec across the concurrency sweep unless noted in the
+chart caption.
+
+![Exact-match throughput by stub count](/bench/throughput-equals.svg)
+
+![No-match throughput by stub count](/bench/throughput-miss.svg)
+
+![Mixed-workload throughput by stub count](/bench/throughput-mixed.svg)
 
 ![Throughput by matcher kind](/bench/matcher-kinds.svg)
 
-### Latency
+The `matches` fixture uses anchored patterns reducible to literal lookup. It is
+not a general-purpose regular-expression benchmark. Tokopedia does not support
+`glob`; that chart shows N/A rather than estimating a result.
 
-At 500 stubs, concurrency 100:
+![Latency distribution at 500 stubs, merged across concurrency 1 and 100](/bench/latency-percentiles.svg)
 
-| | avg | p50 | p95 | p99 |
-| --- | --- | --- | --- | --- |
-| bavix | 3.33 ms | 2.91 ms | 6.75 ms | 9.44 ms |
-| bavix native | 2.69 ms | 2.30 ms | 5.69 ms | 8.18 ms |
-| tokopedia | 16.06 ms | 16.10 ms | 22.90 ms | 24.08 ms |
+![CPU efficiency by stub count](/bench/efficiency-cpu.svg)
 
-![Latency distribution](/bench/latency-percentiles.svg)
+![Startup readiness over 50 launches](/bench/startup-ready.svg)
 
-p99 against stub count, and the same call without queueing at concurrency 1:
+## 6. Method and correctness
 
-| Stubs | bavix p99 | bavix native p99 | tokopedia p99 | tokopedia at c=1 |
-| --- | --- | --- | --- | --- |
-| 500 | 9 ms | 8 ms | 24 ms | 0.80 ms |
-| 10 000 | 10 ms | 8 ms | 552 ms | 8.72 ms |
-| 500 000 | 9 ms | 8 ms | 3485 ms | 85.98 ms |
+The benchmark ran on an AMD Ryzen 5 5600G host with Debian 12 / Linux
+6.1.0-57-amd64, x86_64. Bavix was built from the root Dockerfile using Go
+1.27.5, with an Alpine 3.25.0 runtime image. The Docker engines had limits of
+4 CPUs and 8 GiB; the native process used `GOMAXPROCS=4`. The matrix covers
+500, 10,000, and 500,000 stubs; `equals`, `contains`, `matches`, `miss`, and
+`mixed` workloads; and concurrency 1 and 100. The client used `grpctestify`
+v1.11.14, with 8 connections. Each matrix point is one run; startup used 50
+launches. Of the 47 RPC reports, 22 reached the configured time limit; the
+other 25 completed the request target. All reports had zero failed assertions.
 
-`bavix/gripmock` answers in 0.20 ms at concurrency 1, at every stub count.
+The Dockerfiles use major.minor image tags so rebuilds can receive later
+patch releases. These results correspond to the patch versions reported above;
+future builds may resolve to newer patches.
 
-### CPU and memory
+Bavix Docker and native runs set `LOG_MESSAGE_CONTENT=false`, avoiding
+request/response JSON serialization for per-call logs. Tokopedia has no
+equivalent setting, so its logging remains unchanged. Both implementations
+used the same protocol definitions, fixtures, client workload, and resource
+limits; the engines were run sequentially, not concurrently.
 
-| Stubs | | CPU avg | Requests/s per core | At rest | Peak under load |
-| --- | --- | --- | --- | --- | --- |
-| 500 | bavix | 348 % | 8 564 | 153 MB | 795 MB |
-| 500 | bavix native | 355 % | 10 352 | 184 MB | 730 MB |
-| 500 | tokopedia | 338 % | 1 841 | 71 MB | 108 MB |
-| 10 000 | bavix | 348 % | 8 439 | 166 MB | 936 MB |
-| 10 000 | bavix native | 356 % | 10 167 | 201 MB | 794 MB |
-| 10 000 | tokopedia | 155 % | 247 | 84 MB | 135 MB |
-| 500 000 | bavix | 336 % | 9 088 | 989 MB | 2522 MB |
-| 500 000 | bavix native | 350 % | 11 028 | 1025 MB | 2520 MB |
-| 500 000 | tokopedia | 230 % | 14 | 800 MB | 1057 MB |
+The 90 matrix measurement points and four additional `glob` measurement points
+passed their scenario checks. The `miss` workload intentionally returns a
+non-OK gRPC status; all such responses passed their expected-miss assertions.
 
-All three saturate the four CPUs granted to them. Per core `bavix/gripmock`
-delivers 4.7 times more requests at 500 stubs and 649 times more at 500 000.
+## 7. Reproduce
 
-Memory per 1000 requests/s, `bavix/gripmock` against `tokopedia/gripmock`:
-26.7 MB against 17.4 MB at 500 stubs, 31.9 MB against 352.5 MB at 10 000,
-82.6 MB against 33 031 MB at 500 000.
-
-![CPU efficiency](/bench/efficiency-cpu.svg)
-
-![Memory at rest](/bench/memory-usage.svg)
-
-### Startup
-
-Until the service answers gRPC reflection, one stub loaded, 50 container starts
-each.
-
-| | min | avg | max |
-| --- | --- | --- | --- |
-| bavix | 0.347 s | 0.399 s | 0.453 s |
-| bavix native | 0.169 s | 0.174 s | 0.228 s |
-| tokopedia | 1.577 s | 2.205 s | 3.418 s |
-
-![Startup readiness](/bench/startup-ready.svg)
-
-### Image size
-
-Compressed layers from the registry manifest, read from published tags.
-
-| | linux/amd64 | linux/arm64 |
-| --- | --- | --- |
-| `bavix/gripmock:3.18.4` | 19.17 MB | 18.49 MB |
-| `tkpd/gripmock:v1.14` | 226.29 MB | 219.90 MB |
-
-![Image size](/bench/image-size.svg)
-
-## Method
-
-Both servers get the same stub file byte for byte, the same proto, the same
-limits, the same client invocation, one at a time.
-
-| Scenario | Stub set | Outcome |
-| --- | --- | --- |
-| `equals` | `input.equals` | every request matches |
-| `contains` | `input.contains` | every request matches |
-| `matches` | `input.matches`, anchored regex per stub | every request matches |
-| `miss` | `input.equals` | no request can match |
-
-- Requests come from `names.csv`, one row per stub, shuffled with a fixed seed.
-  In insertion order a scanning engine answers request N after N comparisons.
-- `miss` asserts `ERROR partial {}`, because the two engines return different
-  status codes for an unmatched request.
-- A level stops at `BENCH_REQUESTS` or its time cap, whichever comes first.
-- A run is rejected if the container stops mid-measurement, if any request
-  fails at the transport level, if the outcome disagrees with the scenario, or
-  if the load generator reports that it was itself the bottleneck. All 72
-  measurements passed. Throughput derived from measured latency and
-  concurrency agrees with the reported figure within 1 % in every row.
-- Every report carries the generator's own CPU accounting, so a figure can be
-  audited rather than taken on trust. The client held 2.3 of the host's 12
-  cores at the fastest row and never raised `generator_limited`.
-- Startup is measured from `docker run` until `helloworld.Greeter` answers
-  reflection. docker-proxy binds the published port at container creation, and
-  the health service is registered before the mocked one, so neither a TCP
-  probe nor bare reflection marks readiness.
-- CPU comes from `docker stats` for containers and from `/proc` for the native
-  process, since `ps -o %cpu` averages over process lifetime. Averages only:
-  `docker stats` peaks read above the container's own CPU limit, because its
-  window does not align with the 100 ms CFS quota periods.
-- Charts use a linear axis; bar length is proportional to value. Bars below
-  half a percent of the axis are drawn at that floor. Metrics spanning more
-  than about fifty times — p99 against stub count, memory per request — are
-  tables.
-
-### Calibration
-
-`make bench-calibrate` measures the settings the run holds fixed. On this host:
-
-| | | |
-| --- | --- | --- |
-| Client floor | 78 904 req/s | the same document against a no-op target inside the generator |
-| 2 CPUs | 19 218 req/s | p99 14.8 ms |
-| 4 CPUs | 29 907 req/s | p99 9.4 ms — chosen |
-| 6 CPUs | 38 535 req/s | p99 7.8 ms |
-| Concurrency 100 | 30 170 req/s | p99 10 ms — chosen |
-| Concurrency 200 | 29 575 req/s | p99 20 ms |
-| Concurrency 400 | 29 909 req/s | p99 39 ms |
-| Concurrency 800 | 29 553 req/s | p99 72 ms |
-| 50 000 req/level | 1.8 s window | 3.6 % spread over repeats |
-| 150 000 req/level | 5.3 s window | 1.2 % spread |
-| 300 000 req/level | 10.6 s window | 0.7 % spread — chosen |
-| 1 connection | 29 480 req/s | 7.1 % client CPU per 1000 req/s |
-| 8 connections | 28 308 req/s | 7.9 % client CPU per 1000 req/s — chosen |
-
-The client floor is not a ceiling for a real run: the no-op target lives inside
-the generator, so both ends share the same cores and the same CPU counter. Read
-it as what the document costs before an engine is involved — 2.6 times the
-fastest measured engine row, which is why no row here is generator-bound.
-
-Throughput is flat from concurrency 100 to 800 while p99 grows sevenfold, so
-concurrency 100 is the last level that buys anything. CPU scales close to
-linearly across 2, 4 and 6 CPUs; 4 keeps the engine inside half the host and
-leaves the rest to the client.
-
-The run refuses to start unless the host has at least twice `BENCH_CPUS` cores
-and is idle, because an unrelated job competing for CPU moves the figures by
-tens of percent.
-
-## Reproducing
-
-Requires Docker, Go and [grpctestify](https://github.com/gripmock/grpctestify-rust)
-v1.10.0 or newer.
+Requires Docker, Go 1.27.5, and `grpctestify` v1.11.14.
 
 ```bash
-make bench            # measure, then regenerate every chart
-make bench-run        # measure only, writes bench/results-<count>/
-make bench-chart      # redraw charts from the last measurement
-make bench-calibrate  # re-measure the settings, writes bench/results-calibration/
+BAVIX_IMAGE=gripmock-bench-official:3.24.0 BENCH_VERSION=3.24.0 make bench-image
+BENCH_SKIP_BUILD=true BENCH_STARTUP_RUNS=50 BENCH_MAX_LOAD=2.0 \
+  BAVIX_IMAGE=gripmock-bench-official:3.24.0 make bench-run
+BENCH_SKIP_BUILD=true BENCH_STARTUP_RUNS=50 BENCH_MAX_LOAD=2.0 \
+  BAVIX_IMAGE=gripmock-bench-official:3.24.0 ./bench/run.sh glob
+make bench-chart
 ```
 
 [`bench/run.sh`](https://github.com/bavix/gripmock/blob/master/bench/run.sh)
-drives both the measurement and the calibration,
-[`bench/tests/`](https://github.com/bavix/gripmock/tree/master/bench/tests)
-holds the scenarios, [`bench/chart.go`](https://github.com/bavix/gripmock/blob/master/bench/chart.go)
-renders the SVGs.
+creates the shared fixtures and runs measurements. Workload fixtures are in
+[`bench/tests/`](https://github.com/bavix/gripmock/tree/master/bench/tests),
+and [`bench/chart.go`](https://github.com/bavix/gripmock/blob/master/bench/chart.go)
+generates the SVG charts.
 
-| Variable | Default |
-| --- | --- |
-| `BAVIX_IMAGE` | `bavix/gripmock:3.18.4` |
-| `TKPD_IMAGE` | `tkpd/gripmock:v1.14` |
-| `BENCH_COUNTS` | `500 10000 500000` |
-| `BENCH_SCENARIOS` | `equals contains matches miss` |
-| `BENCH_CONCURRENCY_LEVELS` | `1,100` |
-| `BENCH_REQUESTS` | `300000` |
-| `BENCH_DURATION` | `30s` |
-| `BENCH_SWEEP_DURATION` | `10s` |
-| `BENCH_WARMUP` | `1s` |
-| `BENCH_STARTUP_RUNS` | `50` |
-| `BENCH_CONNECTIONS` | `8` |
-| `BENCH_REQUEST_TIMEOUT` | `180s` |
-| `BENCH_CPUS` | `4` |
-| `BENCH_MEMORY` | `8g` |
-| `BENCH_MAX_LOAD` | `1.5` |
+## 8. Limitations
 
-### Environment
-
-| | |
-| --- | --- |
-| Machine | AMD Ryzen 5 5600G, 6 cores / 12 threads, 30 GiB RAM |
-| OS | Debian GNU/Linux 12 (bookworm), kernel 6.1.0-44-amd64 |
-| Architecture | x86_64; both images linux/amd64, nothing emulated |
-| Docker | 29.4.1 |
-| Go | go1.26.2 |
-| jq | jq-1.6 |
-| grpctestify | v1.10.0 |
-| bavix | `bavix/gripmock:3.18.4`, built from this tree |
-| bavix native | same tree as a host binary, `GOMAXPROCS=4` |
-| tokopedia | `tkpd/gripmock:v1.14` |
-| Container limits | 4 CPUs, 8 GiB |
-| Run time | 29 min |
-
-## Known deviations
-
-- `bavix/gripmock` reports 29 804 req/s at 500 stubs and 30 527 at 500 000 —
-  faster with more stubs, by about 2 %, reproduced across three sweeps.
-  Unexplained. At 500 stubs each stub is matched thousands of times per run
-  against a handful at 500 000.
-- The Docker build runs 19 to 23 % below the native process in every throughput
-  row. Under grpctestify v1.9.5 the same gap read 9 to 11 %: the client was
-  then the slower half of the pair, and it compressed the difference.
-  `tokopedia/gripmock` has no native mode; it compiles a gRPC server from the
-  proto at startup.
-- A single client connection reaches 4 % more throughput than eight, at lower
-  client CPU per request. The run still uses eight, because one HTTP/2
-  connection multiplexes every stream through one flow-control window and that
-  is a property of the client, not of the engine under test.
-- Image pull times are not measured.
+- Results describe these versions, workloads, host, and one run per matrix
+  point; they are not confidence intervals or a universal ranking.
+- The `matches` fixture is reducible to literal lookup and does not represent
+  arbitrary regular expressions.
+- The native-vs-Docker comparison measures the combined deployment difference,
+  not a pure containerization cost. The container uses Docker CPU/memory limits
+  and a published bridge-network port; native uses `GOMAXPROCS=4` without matching
+  cgroup limits. The benchmark does not isolate those effects.
+- Memory is sampled during one run, with small and uneven sample counts.
+- Exact-match throughput at concurrency 100 was 1.3% higher at 500,000 stubs
+  than at 500 in this run. There is one run per point, and the benchmark does
+  not measure cold versus warm cache behavior, so this does not establish a
+  cache-warming effect.

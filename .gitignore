@@ -8,6 +8,7 @@ plugins/*.so
 .gripmock/
 
 bench/stubs*.json
+bench/bin/
 bench/results/
 bench/results-*/
 bench/results-size/

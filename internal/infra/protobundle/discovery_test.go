@@ -169,7 +169,7 @@ message Msg { string s = 1; }
 	require.Contains(t, result.Files, "msg.proto")
 }
 
-func TestDiscoverUnsupportedEditionSkipped(t *testing.T) {
+func TestDiscoverEdition2024AcceptedByDefault(t *testing.T) {
 	t.Parallel()
 
 	root := filepath.Join(fixturesDir(t), "root_edition2024")
@@ -179,8 +179,25 @@ func TestDiscoverUnsupportedEditionSkipped(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	require.Empty(t, result.UnsupportedEdition)
 	require.Len(t, result.Files, 2)
+	require.Empty(t, result.UnsupportedEdition)
+}
+
+func TestDiscoverEdition2026AcceptedByDefault(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(root, "edition2026.proto"), []byte(`edition = "2026";
+package test;
+message Message { string value = 1; }
+`), 0o600))
+
+	result, err := protobundle.Discover(protobundle.DiscoverParams{
+		Roots: []string{root},
+	})
+	require.NoError(t, err)
+	require.Contains(t, result.Files, "edition2026.proto")
+	require.Empty(t, result.UnsupportedEdition)
 }
 
 func TestDiscoverEdition2024MixedWithSupported(t *testing.T) {
@@ -190,7 +207,8 @@ func TestDiscoverEdition2024MixedWithSupported(t *testing.T) {
 	root2024 := filepath.Join(fixturesDir(t), "root_edition2024")
 
 	result, err := protobundle.Discover(protobundle.DiscoverParams{
-		Roots: []string{root1, root2024},
+		Roots:      []string{root1, root2024},
+		MaxEdition: 2024,
 	})
 	require.NoError(t, err)
 

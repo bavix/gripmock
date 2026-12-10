@@ -41,31 +41,10 @@ func logUnaryCall(
 	resp, err := handler(ctx, req)
 
 	grpcPeer, _ := peer.FromContext(ctx)
-	service, method := splitMethodName(info.FullMethod)
-
-	level := zerolog.InfoLevel
-	if service == serviceReflection {
-		level = zerolog.DebugLevel
-	}
-
-	event := zerolog.Ctx(ctx).WithLevel(level).
-		Str("grpc.component", "server").
-		Str("grpc.method", method).
-		Str("grpc.method_type", "unary").
-		Str("grpc.service", service).
-		Str("grpc.code", status.Code(err).String()).
-		Dur("grpc.time_ms", time.Since(start)).
-		Str("peer.address", getPeerAddress(grpcPeer)).
-		Str("protocol", "grpc")
-
-	if md, ok := metadata.FromIncomingContext(ctx); ok {
-		event.Interface("grpc.metadata", opts.redactMetadata(md))
-	}
-
-	opts.logMessageContent(event, "grpc.request.content", req)
-	opts.logMessageContent(event, "grpc.response.content", resp)
-
-	event.Msg("gRPC call completed")
+	logGRPCCall(ctx, info.FullMethod, "unary", err, start, grpcPeer, opts, func(event *zerolog.Event) {
+		opts.logMessageContent(event, "grpc.request.content", req)
+		opts.logMessageContent(event, "grpc.response.content", resp)
+	})
 
 	return resp, err
 }
@@ -90,12 +69,32 @@ func logStreamCall(
 ) error {
 	start := time.Now()
 	grpcPeer, _ := peer.FromContext(ctx)
-	service, method := splitMethodName(info.FullMethod)
 
 	wrapped := newLoggingStream(stream)
 	err := handler(srv, wrapped)
 
 	requests, responses := wrapped.snapshot()
+
+	logGRPCCall(ctx, info.FullMethod, "stream", err, start, grpcPeer, opts, func(event *zerolog.Event) {
+		if opts.MessageContent {
+			event.Array("grpc.request.content", toLogArray(requests...)).
+				Array("grpc.response.content", toLogArray(responses...))
+		}
+	})
+
+	return err
+}
+
+func logGRPCCall(
+	ctx context.Context,
+	fullMethod, methodType string,
+	err error,
+	start time.Time,
+	grpcPeer *peer.Peer,
+	opts LogOptions,
+	addContent func(*zerolog.Event),
+) {
+	service, method := splitMethodName(fullMethod)
 
 	level := zerolog.InfoLevel
 	if service == serviceReflection {
@@ -105,7 +104,7 @@ func logStreamCall(
 	event := zerolog.Ctx(ctx).WithLevel(level).
 		Str("grpc.component", "server").
 		Str("grpc.method", method).
-		Str("grpc.method_type", "stream").
+		Str("grpc.method_type", methodType).
 		Str("grpc.service", service).
 		Str("grpc.code", status.Code(err).String()).
 		Dur("grpc.time_ms", time.Since(start)).
@@ -116,14 +115,8 @@ func logStreamCall(
 		event.Interface("grpc.metadata", opts.redactMetadata(md))
 	}
 
-	if opts.MessageContent {
-		event.Array("grpc.request.content", toLogArray(requests...)).
-			Array("grpc.response.content", toLogArray(responses...))
-	}
-
+	addContent(event)
 	event.Msg("gRPC call completed")
-
-	return err
 }
 
 func splitMethodName(fullMethod string) (string, string) {

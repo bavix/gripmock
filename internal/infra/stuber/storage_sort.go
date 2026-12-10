@@ -86,6 +86,24 @@ func removeSortedStubByID(stubs []*Stub, id uuid.UUID) []*Stub {
 // forms, or a session combined with the global bucket) merge the already-
 // sorted sources in O(total) instead of re-sorting from scratch.
 func collectAvailableSorted(indexBuckets map[uint64]map[string][]*Stub, indexes []uint64, session string) []*Stub {
+	parts := availableParts(indexBuckets, indexes, session)
+
+	switch len(parts) {
+	case 0:
+		return nil
+	case 1:
+		return parts[0]
+	default:
+		merged := parts[0]
+		for _, part := range parts[1:] {
+			merged = mergeSortedStubs(merged, part)
+		}
+
+		return merged
+	}
+}
+
+func availableParts(indexBuckets map[uint64]map[string][]*Stub, indexes []uint64, session string) [][]*Stub {
 	if len(indexes) == 0 {
 		return nil
 	}
@@ -106,19 +124,7 @@ func collectAvailableSorted(indexBuckets map[uint64]map[string][]*Stub, indexes 
 		}
 	}
 
-	switch len(parts) {
-	case 0:
-		return nil
-	case 1:
-		return parts[0]
-	default:
-		merged := parts[0]
-		for _, part := range parts[1:] {
-			merged = mergeSortedStubs(merged, part)
-		}
-
-		return merged
-	}
+	return parts
 }
 
 // mergeSortedStubs merges two slices already sorted by

@@ -103,18 +103,6 @@ func mcpStubsListResponse(h *RestServer, stubs []*stuber.Stub, args map[string]a
 	return map[string]any{"stubs": h.decorateStubsUsed(page), "total": total}, nil
 }
 
-func (h *RestServer) decorateStubsUsed(stubs []*stuber.Stub) []stuber.Stub {
-	usedIDs := h.budgerigar.UsedIDs()
-	out := make([]stuber.Stub, len(stubs))
-
-	for i, s := range stubs {
-		out[i] = *s
-		_, out[i].Used = usedIDs[s.ID]
-	}
-
-	return out
-}
-
 func mcpStubsGet(h *RestServer, args map[string]any) (map[string]any, error) {
 	id, err := mcpUUIDArg(args, "id")
 	if err != nil {
@@ -191,54 +179,19 @@ func mcpStubsPurge(h *RestServer, args map[string]any) (map[string]any, error) {
 }
 
 func mcpStubsSearch(h *RestServer, args map[string]any) (map[string]any, error) {
-	service, _ := args["service"].(string)
-	if service == "" {
-		return nil, mcpRequiredArgError("service")
-	}
-
-	method, _ := args["method"].(string)
-	if method == "" {
-		return nil, mcpRequiredArgError("method")
-	}
-
-	input, err := mcpSearchInput(args)
+	search, err := mcpSearch(h, args)
 	if err != nil {
 		return nil, err
 	}
 
-	headers, err := mcpHeadersArg(args)
-	if err != nil {
-		return nil, err
-	}
-
-	sessionID, _ := args["session"].(string)
-
-	result, searchErr := h.budgerigar.FindByQuery(stuber.Query{
-		Service: service,
-		Method:  method,
-		Session: sessionID,
-		Headers: headers,
-		Input:   input,
-	})
-	if searchErr != nil {
-		return mcpSearchNotMatchedResponse(searchErr), nil
-	}
-
-	found := result.Found()
-	if found == nil {
-		response := map[string]any{"matched": false}
-
-		if similar := result.Similar(); similar != nil {
-			response["similarStubId"] = similar.ID.String()
-		}
-
-		return response, nil
+	if search.found == nil {
+		return search.unmatched, nil
 	}
 
 	return map[string]any{
 		"matched": true,
-		"stubId":  found.ID.String(),
-		"output":  found.Output,
+		"stubId":  search.found.ID.String(),
+		"output":  search.found.Output,
 	}, nil
 }
 
@@ -416,6 +369,60 @@ func mcpSearchInput(args map[string]any) ([]map[string]any, error) {
 	}
 
 	return []map[string]any{payload}, nil
+}
+
+type mcpSearchResult struct {
+	query       stuber.Query
+	matchNumber int
+	found       *stuber.Stub
+	unmatched   map[string]any
+}
+
+func mcpSearch(h *RestServer, args map[string]any) (mcpSearchResult, error) {
+	service, _ := args["service"].(string)
+	if service == "" {
+		return mcpSearchResult{}, mcpRequiredArgError("service")
+	}
+
+	method, _ := args["method"].(string)
+	if method == "" {
+		return mcpSearchResult{}, mcpRequiredArgError("method")
+	}
+
+	input, err := mcpSearchInput(args)
+	if err != nil {
+		return mcpSearchResult{}, err
+	}
+
+	headers, err := mcpHeadersArg(args)
+	if err != nil {
+		return mcpSearchResult{}, err
+	}
+
+	query := stuber.Query{
+		Service: service,
+		Method:  method,
+		Session: stringArg(args, "session"),
+		Headers: headers,
+		Input:   input,
+	}
+
+	result, err := h.budgerigar.FindByQuery(query)
+	if err != nil {
+		return mcpSearchResult{unmatched: mcpSearchNotMatchedResponse(err)}, nil
+	}
+
+	found := result.Found()
+	if found == nil {
+		unmatched := map[string]any{"matched": false}
+		if similar := result.Similar(); similar != nil {
+			unmatched["similarStubId"] = similar.ID.String()
+		}
+
+		return mcpSearchResult{unmatched: unmatched}, nil
+	}
+
+	return mcpSearchResult{query: query, matchNumber: result.MatchNumber(), found: found}, nil
 }
 
 func mcpHeadersArg(args map[string]any) (map[string]any, error) {

@@ -16,16 +16,7 @@ import (
 )
 
 func (h *RestServer) AddStub(w http.ResponseWriter, r *http.Request) {
-	byt, err := httputil.RequestBody(r)
-	if err != nil {
-		h.responseError(r.Context(), w, err)
-
-		return
-	}
-
-	var inputs []*stuber.Stub
-
-	err = jsondecoder.UnmarshalSlice(byt, &inputs)
+	inputs, err := decodeStubRequest(r)
 	if err != nil {
 		h.responseError(r.Context(), w, err)
 
@@ -92,16 +83,7 @@ func (h *RestServer) ListUnusedStubs(w http.ResponseWriter, r *http.Request) {
 
 // ValidateStub dry-runs validation over the posted stubs without persisting them.
 func (h *RestServer) ValidateStub(w http.ResponseWriter, r *http.Request) {
-	byt, err := httputil.RequestBody(r)
-	if err != nil {
-		h.responseError(r.Context(), w, err)
-
-		return
-	}
-
-	var inputs []*stuber.Stub
-
-	err = jsondecoder.UnmarshalSlice(byt, &inputs)
+	inputs, err := decodeStubRequest(r)
 	if err != nil {
 		h.responseError(r.Context(), w, err)
 
@@ -143,20 +125,40 @@ func (h *RestServer) ValidateStub(w http.ResponseWriter, r *http.Request) {
 	h.writeResponse(r.Context(), w, result)
 }
 
+func decodeStubRequest(r *http.Request) ([]*stuber.Stub, error) {
+	body, err := httputil.RequestBody(r)
+	if err != nil {
+		return nil, err
+	}
+
+	var stubs []*stuber.Stub
+
+	err = jsondecoder.UnmarshalSlice(body, &stubs)
+	if err != nil {
+		return nil, err
+	}
+
+	return stubs, nil
+}
+
 // ListStubs returns all stubs, optionally filtered by source.
 func (h *RestServer) ListStubs(w http.ResponseWriter, r *http.Request, params rest.ListStubsParams) {
 	stubs, total := h.budgerigar.List(listOptionsFromParams(params))
 	w.Header().Set("X-Total-Count", strconv.Itoa(total))
 
+	h.writeResponse(r.Context(), w, h.decorateStubsUsed(stubs))
+}
+
+func (h *RestServer) decorateStubsUsed(stubs []*stuber.Stub) []stuber.Stub {
 	usedIDs := h.budgerigar.UsedIDs()
 	out := make([]stuber.Stub, len(stubs))
 
-	for i, s := range stubs {
-		out[i] = *s
-		_, out[i].Used = usedIDs[s.ID]
+	for i, stub := range stubs {
+		out[i] = *stub
+		_, out[i].Used = usedIDs[stub.ID]
 	}
 
-	h.writeResponse(r.Context(), w, out)
+	return out
 }
 
 func listOptionsFromParams(params rest.ListStubsParams) stuber.ListOptions {

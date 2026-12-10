@@ -3,7 +3,7 @@ import {
   prune, hasContent, compactPreview, matcherTypes, matcherEntries,
   requestMessages, responseMessages, isRequestStream, isResponseStream,
   serviceRefMatches, methodPeers, shadowers, streamKind, outputKind,
-  evalMatcherFields, globToRegExp, stubRestoreBody,
+  evalMatcherFields, globToRegExp, stubRestoreBody, MATCHER_COLORS,
 } from './stub';
 import type { Stub, StubInput } from './types';
 
@@ -106,6 +106,13 @@ describe('stream direction helpers', () => {
     expect(streamKind('unary').label).toBe('U');
     expect(streamKind('bidi_streaming').label).toBe('BD');
     expect(streamKind(undefined).label).toBe('?');
+    expect(streamKind('unary').color).toBe('var(--accent-text)');
+  });
+
+  it('uses shared semantic tokens for matcher colors', () => {
+    expect(MATCHER_COLORS.equals).toBe('var(--accent-text)');
+    expect(MATCHER_COLORS.contains).toBe('var(--success)');
+    expect(MATCHER_COLORS.any).toBe('var(--text-muted)');
   });
 });
 
@@ -138,6 +145,7 @@ describe('outputKind', () => {
     expect(outputKind(stub({ output: { error: 'x', code: 5 } })).label).toBe('Error');
     expect(outputKind(stub({ output: { data: {} } })).label).toBe('Data');
     expect(outputKind(stub({ output: {} })).label).toBe('Empty');
+    expect(outputKind(stub({ output: { error: 'x' } })).color).toBe('var(--error)');
   });
 });
 

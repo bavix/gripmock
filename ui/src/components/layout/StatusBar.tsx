@@ -25,7 +25,7 @@ export function StatusBar() {
 
       <div style={{ flex: 1 }} />
 
-      <span title={session ? 'Requests carry this session header' : 'Requests carry no session header'}>
+      <span className="statusbar-scope" title={session ? 'Requests carry this session header' : 'Requests carry no session header'}>
         scope: {session ?? 'global'}
       </span>
     </footer>

@@ -4,7 +4,7 @@ import { ROUTES } from '../../lib/routes';
 // Visual separators after these routes group the nav.
 const SEP_AFTER = new Set(['/services', '/stubs/unused', '/verify']);
 
-export function Sidebar({ collapsed }: Readonly<{ collapsed: boolean }>) {
+export function Sidebar({ collapsed, onNavigate }: Readonly<{ collapsed: boolean; onNavigate: () => void }>) {
   return (
     <nav style={{
       display: 'flex', flexDirection: 'column', gap: 2,
@@ -13,6 +13,7 @@ export function Sidebar({ collapsed }: Readonly<{ collapsed: boolean }>) {
       {ROUTES.map((item) => (
         <div key={item.to} style={{ display: 'contents' }}>
           <NavLink to={item.to} end={item.to === '/' || item.to === '/stubs'}
+            onClick={onNavigate}
             title={collapsed ? item.label : undefined}
             style={({ isActive }) => ({
               position: 'relative',

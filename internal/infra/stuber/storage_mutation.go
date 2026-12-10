@@ -44,6 +44,10 @@ func (s *storage) upsert(values ...*Stub) []uuid.UUID {
 		s.lefts[leftID] = struct{}{}
 
 		markTouched(touched, index, v.Session)
+
+		if v.Session == "" {
+			s.similar.invalidate(index)
+		}
 	}
 
 	s.resortTouched(touched)
@@ -111,20 +115,101 @@ func (s *storage) delBySession(session string) int {
 
 	var deleted int
 
-	for id, stub := range s.itemsByID {
-		if stub.Session == session {
-			s.removeStubIndexes(stub)
-			delete(s.itemsByID, id)
-
-			deleted++
+	for position, buckets := range s.itemSorted {
+		targets := buckets[session]
+		if len(targets) == 0 {
+			continue
 		}
+
+		for _, stub := range targets {
+			delete(s.itemsByID, stub.ID)
+		}
+
+		deleted += len(targets)
+
+		delete(buckets, session)
+
+		if len(buckets) == 0 {
+			delete(s.itemSorted, position)
+		}
+
+		s.removeSessionIndexes(position, s.id(targets[0].Method), session)
 	}
+
+	delete(s.sessions, session)
 
 	return deleted
 }
 
+func (s *storage) removeSessionIndexes(position uint64, methodID uint32, session string) {
+	if buckets := s.methodSorted[methodID]; buckets != nil {
+		delete(buckets, session)
+
+		if len(buckets) == 0 {
+			delete(s.methodSorted, methodID)
+		}
+	}
+
+	if stubs := removeStubsBySession(s.unindexed[position], session); len(stubs) == 0 {
+		delete(s.unindexed, position)
+	} else {
+		s.unindexed[position] = stubs
+	}
+
+	byShape := s.equalsIndex[position]
+	removeSessionShapeIndexes(byShape, session)
+
+	if len(byShape) == 0 {
+		delete(s.equalsIndex, position)
+	}
+}
+
+func removeSessionShapeIndexes(byShape map[uint64][]*equalsIndexShape, session string) {
+	for shapeHash, shapes := range byShape {
+		for _, shape := range shapes {
+			for field, byValue := range shape.byField {
+				for value, stubs := range byValue {
+					byValue[value] = removeStubsBySession(stubs, session)
+					if len(byValue[value]) == 0 {
+						delete(byValue, value)
+					}
+				}
+
+				if len(byValue) == 0 {
+					delete(shape.byField, field)
+				}
+			}
+		}
+
+		shapes = slices.DeleteFunc(shapes, func(shape *equalsIndexShape) bool {
+			return len(shape.byField) == 0
+		})
+		if len(shapes) == 0 {
+			delete(byShape, shapeHash)
+		} else {
+			byShape[shapeHash] = shapes
+		}
+	}
+}
+
+func removeStubsBySession(stubs []*Stub, session string) []*Stub {
+	kept := stubs[:0]
+	for _, stub := range stubs {
+		if stub.Session != session {
+			kept = append(kept, stub)
+		}
+	}
+
+	clear(stubs[len(kept):])
+
+	return kept
+}
+
 func (s *storage) removeStubIndexes(stub *Stub) {
 	pos := s.pos(s.id(stub.Service), s.id(stub.Method))
+	if stub.Session == "" {
+		s.similar.invalidate(pos)
+	}
 
 	s.removeSessionIndex(s.itemSorted, pos, stub.Session, stub.ID)
 	s.deindexStub(pos, stub)

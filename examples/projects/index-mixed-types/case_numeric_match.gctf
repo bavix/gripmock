@@ -1,0 +1,13 @@
+--- ENDPOINT ---
+indexregression.MixedTypes/Check
+
+--- REQUEST ---
+{
+  "x": "fixed",
+  "y": 7
+}
+
+--- RESPONSE ---
+{
+  "result": "numeric-match"
+}

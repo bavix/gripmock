@@ -3,13 +3,9 @@ package stuber
 import "github.com/bavix/gripmock/v3/internal/infra/deeply"
 
 // matchHeaders checks if query headers match stub headers.
-//
-//nolint:cyclop
 func matchHeaders(queryHeaders map[string]any, stubHeaders InputHeader) bool {
-	if !equals(stubHeaders.Equals, queryHeaders, false) ||
-		!contains(stubHeaders.Contains, queryHeaders) ||
-		!matches(stubHeaders.Matches, queryHeaders) ||
-		!globMatch(stubHeaders.Glob, queryHeaders) {
+	if !matchMatcherSet(queryHeaders, stubHeaders.Equals, stubHeaders.Contains,
+		stubHeaders.Matches, stubHeaders.Glob, false) {
 		return false
 	}
 
@@ -19,10 +15,7 @@ func matchHeaders(queryHeaders map[string]any, stubHeaders InputHeader) bool {
 
 	for i := range stubHeaders.AnyOf {
 		alt := &stubHeaders.AnyOf[i]
-		if equals(alt.Equals, queryHeaders, false) &&
-			contains(alt.Contains, queryHeaders) &&
-			matches(alt.Matches, queryHeaders) &&
-			globMatch(alt.Glob, queryHeaders) {
+		if matchMatcherSet(queryHeaders, alt.Equals, alt.Contains, alt.Matches, alt.Glob, false) {
 			return true
 		}
 	}
@@ -31,13 +24,9 @@ func matchHeaders(queryHeaders map[string]any, stubHeaders InputHeader) bool {
 }
 
 // matchInput checks if query data matches stub input.
-//
-//nolint:cyclop
 func matchInput(queryData map[string]any, stubInput InputData) bool {
-	if !equals(stubInput.Equals, queryData, stubInput.IgnoreArrayOrder) ||
-		!contains(stubInput.Contains, queryData) ||
-		!matches(stubInput.Matches, queryData) ||
-		!globMatch(stubInput.Glob, queryData) {
+	if !matchMatcherSet(queryData, stubInput.Equals, stubInput.Contains,
+		stubInput.Matches, stubInput.Glob, stubInput.IgnoreArrayOrder) {
 		return false
 	}
 
@@ -47,15 +36,22 @@ func matchInput(queryData map[string]any, stubInput InputData) bool {
 
 	for i := range stubInput.AnyOf {
 		alt := &stubInput.AnyOf[i]
-		if equals(alt.Equals, queryData, alt.IgnoreArrayOrder) &&
-			contains(alt.Contains, queryData) &&
-			matches(alt.Matches, queryData) &&
-			globMatch(alt.Glob, queryData) {
+		if matchMatcherSet(queryData, alt.Equals, alt.Contains, alt.Matches, alt.Glob, alt.IgnoreArrayOrder) {
 			return true
 		}
 	}
 
 	return false
+}
+
+func matchMatcherSet(
+	query, equalsMatcher, containsMatcher, regexMatcher, globMatcher map[string]any,
+	ignoreArrayOrder bool,
+) bool {
+	return equals(equalsMatcher, query, ignoreArrayOrder) &&
+		contains(containsMatcher, query) &&
+		matches(regexMatcher, query) &&
+		globMatch(globMatcher, query)
 }
 
 // rankHeaders ranks query headers against stub headers.
@@ -64,10 +60,8 @@ func rankHeaders(queryHeaders map[string]any, stubHeaders InputHeader) float64 {
 		return 0
 	}
 
-	base := deeply.RankMatch(stubHeaders.Equals, queryHeaders) +
-		deeply.RankMatch(stubHeaders.Contains, queryHeaders) +
-		deeply.RankMatch(stubHeaders.Matches, queryHeaders) +
-		rankGlob(stubHeaders.Glob, queryHeaders)
+	base := rankMatcherSet(queryHeaders, stubHeaders.Equals, stubHeaders.Contains,
+		stubHeaders.Matches, stubHeaders.Glob)
 
 	if len(stubHeaders.AnyOf) == 0 {
 		return base
@@ -77,11 +71,8 @@ func rankHeaders(queryHeaders map[string]any, stubHeaders InputHeader) float64 {
 
 	for i := range stubHeaders.AnyOf {
 		alt := &stubHeaders.AnyOf[i]
+		r := rankMatcherSet(queryHeaders, alt.Equals, alt.Contains, alt.Matches, alt.Glob)
 
-		r := deeply.RankMatch(alt.Equals, queryHeaders) +
-			deeply.RankMatch(alt.Contains, queryHeaders) +
-			deeply.RankMatch(alt.Matches, queryHeaders) +
-			rankGlob(alt.Glob, queryHeaders)
 		if r > best {
 			best = r
 		}
@@ -92,10 +83,8 @@ func rankHeaders(queryHeaders map[string]any, stubHeaders InputHeader) float64 {
 
 // rankInput ranks query data against stub input.
 func rankInput(queryData map[string]any, stubInput InputData) float64 {
-	base := deeply.RankMatch(stubInput.Equals, queryData) +
-		deeply.RankMatch(stubInput.Contains, queryData) +
-		deeply.RankMatch(stubInput.Matches, queryData) +
-		rankGlob(stubInput.Glob, queryData)
+	base := rankMatcherSet(queryData, stubInput.Equals, stubInput.Contains,
+		stubInput.Matches, stubInput.Glob)
 
 	if len(stubInput.AnyOf) == 0 {
 		return base
@@ -105,15 +94,21 @@ func rankInput(queryData map[string]any, stubInput InputData) float64 {
 
 	for i := range stubInput.AnyOf {
 		alt := &stubInput.AnyOf[i]
+		r := rankMatcherSet(queryData, alt.Equals, alt.Contains, alt.Matches, alt.Glob)
 
-		r := deeply.RankMatch(alt.Equals, queryData) +
-			deeply.RankMatch(alt.Contains, queryData) +
-			deeply.RankMatch(alt.Matches, queryData) +
-			rankGlob(alt.Glob, queryData)
 		if r > best {
 			best = r
 		}
 	}
 
 	return base + best
+}
+
+func rankMatcherSet(
+	query, equalsMatcher, containsMatcher, regexMatcher, globMatcher map[string]any,
+) float64 {
+	return deeply.RankMatch(equalsMatcher, query) +
+		deeply.RankMatch(containsMatcher, query) +
+		deeply.RankMatch(regexMatcher, query) +
+		rankGlob(globMatcher, query)
 }

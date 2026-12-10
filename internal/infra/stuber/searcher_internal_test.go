@@ -663,6 +663,55 @@ func TestPickMostSimilar(t *testing.T) {
 	require.NotNil(t, result.Similar()) // pickMostSimilar returns best rank
 }
 
+func TestBestSimilarStubPreservesBucketSelection(t *testing.T) {
+	t.Parallel()
+
+	newStub := func(id string, session string, times int) *Stub {
+		return &Stub{
+			ID:       uuid.MustParse(id),
+			Service:  "Svc",
+			Method:   "Mth",
+			Session:  session,
+			Priority: 1,
+			Options:  StubOptions{Times: times},
+			Input:    InputData{Equals: map[string]any{"x": "stored"}},
+		}
+	}
+
+	t.Run("single bucket tie", func(t *testing.T) {
+		t.Parallel()
+
+		searcher := newSearcher()
+		first := newStub("00000000-0000-0000-0000-000000000001", "", 0)
+		second := newStub("00000000-0000-0000-0000-000000000002", "", 0)
+		searcher.upsert(second, first)
+
+		query := Query{Service: "Svc", Method: "Mth", Input: []map[string]any{{"x": "missing"}}}
+		result, err := searcher.find(query)
+		require.NoError(t, err)
+		require.Nil(t, result.Found())
+		require.Same(t, first, result.Similar())
+	})
+
+	t.Run("global and session buckets skip exhausted and foreign entries", func(t *testing.T) {
+		t.Parallel()
+
+		searcher := newSearcher()
+		exhausted := newStub("00000000-0000-0000-0000-000000000001", "active", 1)
+		selected := newStub("00000000-0000-0000-0000-000000000002", "active", 0)
+		global := newStub("00000000-0000-0000-0000-000000000003", "", 0)
+		foreign := newStub("00000000-0000-0000-0000-000000000000", "other", 0)
+		searcher.upsert(global, foreign, selected, exhausted)
+		searcher.stubCallCount[callCountKey{id: exhausted.ID, session: "active"}] = 1
+
+		query := Query{Service: "Svc", Method: "Mth", Session: "active", Input: []map[string]any{{"x": "missing"}}}
+		result, err := searcher.find(query)
+		require.NoError(t, err)
+		require.Nil(t, result.Found())
+		require.Same(t, selected, result.Similar())
+	})
+}
+
 func TestProcessStubsModes(t *testing.T) {
 	t.Parallel()
 

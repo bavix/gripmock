@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/reflect/protodesc"
+	"google.golang.org/protobuf/types/descriptorpb"
 
 	"github.com/bavix/gripmock/v3/internal/infra/protobundle"
 )
@@ -36,6 +38,71 @@ func TestCompileSingleFile(t *testing.T) {
 	}
 
 	require.True(t, found, "simple.proto not found in descriptor set")
+}
+
+func TestCompileEdition2026(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(root, "edition2026.proto"), []byte(`edition = "2026";
+package test;
+message Message { string value = 1; }
+`), 0o600))
+
+	fds, err := protobundle.Compile(t.Context(), protobundle.CompileParams{
+		Roots: []string{root},
+		Files: []string{"edition2026.proto"},
+	})
+	require.NoError(t, err)
+	require.Len(t, fds.GetFile(), 1)
+	require.Equal(t, descriptorpb.Edition_EDITION_2026, fds.GetFile()[0].GetEdition())
+}
+
+func TestCompilePreservesMapField(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(root, "maps.proto"), []byte(`syntax = "proto3";
+package test;
+message Request { map<string, int32> scores = 1; }
+`), 0o600))
+
+	fds, err := protobundle.Compile(t.Context(), protobundle.CompileParams{
+		Roots: []string{root},
+		Files: []string{"maps.proto"},
+	})
+	require.NoError(t, err)
+
+	files, err := protodesc.NewFiles(fds)
+	require.NoError(t, err)
+
+	file, err := files.FindFileByPath("maps.proto")
+	require.NoError(t, err)
+	require.True(t, file.Messages().ByName("Request").Fields().ByName("scores").IsMap())
+}
+
+func TestCompilePreservesStructMapField(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(root, "struct.proto"), []byte(`syntax = "proto3";
+package test;
+import "google/protobuf/struct.proto";
+message Response { google.protobuf.Struct settings = 1; }
+`), 0o600))
+
+	fds, err := protobundle.Compile(t.Context(), protobundle.CompileParams{
+		Roots: []string{root},
+		Files: []string{"struct.proto"},
+	})
+	require.NoError(t, err)
+
+	files, err := protodesc.NewFiles(fds)
+	require.NoError(t, err)
+
+	file, err := files.FindFileByPath("google/protobuf/struct.proto")
+	require.NoError(t, err)
+	require.True(t, file.Messages().ByName("Struct").Fields().ByName("fields").IsMap())
 }
 
 func TestCompileMultipleFiles(t *testing.T) {

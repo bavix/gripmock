@@ -1,5 +1,5 @@
 --- META ---
-name: Worst case -- no stub can match, so every stub is examined
+name: No matching stub
 tags: [bench, miss]
 
 --- BENCH ---
