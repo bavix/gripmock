@@ -18,7 +18,6 @@ func TestUpstreamFromSourceCarriesEveryReflectField(t *testing.T) {
 		ReflectTimeout:    7 * time.Second,
 		ReflectTLS:        true,
 		ReflectServerName: "sni.example.com",
-		ReflectInsecure:   true,
 		ReflectClientCert: "/certs/client.pem",
 		ReflectClientKey:  "/certs/client-key.pem",
 		ReflectCAFile:     "/certs/ca.pem",
@@ -28,15 +27,14 @@ func TestUpstreamFromSourceCarriesEveryReflectField(t *testing.T) {
 	upstream := UpstreamFromSource(source)
 
 	require.Equal(t, Upstream{
-		Address:            "upstream:9090",
-		Timeout:            7 * time.Second,
-		TLS:                true,
-		ServerName:         "sni.example.com",
-		InsecureSkipVerify: true,
-		ClientCertFile:     "/certs/client.pem",
-		ClientKeyFile:      "/certs/client-key.pem",
-		CAFile:             "/certs/ca.pem",
-		Bearer:             "token",
+		Address:        "upstream:9090",
+		Timeout:        7 * time.Second,
+		TLS:            true,
+		ServerName:     "sni.example.com",
+		ClientCertFile: "/certs/client.pem",
+		ClientKeyFile:  "/certs/client-key.pem",
+		CAFile:         "/certs/ca.pem",
+		Bearer:         "token",
 	}, upstream)
 }
 
@@ -51,7 +49,6 @@ func TestUpstreamFromSourceLeavesNoFieldUnset(t *testing.T) {
 		ReflectTimeout:    time.Second,
 		ReflectTLS:        true,
 		ReflectServerName: "sni",
-		ReflectInsecure:   true,
 		ReflectClientCert: "cert",
 		ReflectClientKey:  "key",
 		ReflectCAFile:     "ca",

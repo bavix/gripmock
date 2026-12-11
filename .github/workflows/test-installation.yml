@@ -17,6 +17,7 @@ jobs:
   test-installation:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: true
       matrix:
         include:
           - os: ubuntu-latest

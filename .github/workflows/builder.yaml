@@ -16,6 +16,7 @@ jobs:
   build:
     runs-on: ${{ matrix.runner }}
     strategy:
+      fail-fast: true
       matrix:
         arch: [amd64, arm64]
         compression: [zstd, gzip]
@@ -99,7 +100,7 @@ jobs:
       - name: Upload digests
         uses: actions/upload-artifact@v7
         with:
-          name: digests-${{ matrix.distro }}-${{ matrix.arch }}-${{ matrix.compression }}
+          name: digests-job-${{ strategy.job-index }}
           path: /tmp/digests/*
           if-no-files-found: error
           retention-days: 1
@@ -109,6 +110,7 @@ jobs:
       - build
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: true
       matrix:
         distro: [alpine, debian]
         compression: [zstd, gzip]

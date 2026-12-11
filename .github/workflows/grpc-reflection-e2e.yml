@@ -79,9 +79,10 @@ jobs:
           done
 
   capture-replay-offline:
-    name: "Capture Replay Offline (${{ matrix.protocol }})"
+    name: "Capture Replay Offline"
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: true
       matrix:
         include:
           - protocol: grpc

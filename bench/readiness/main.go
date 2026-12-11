@@ -48,6 +48,8 @@ func waitForService(ctx context.Context, client reflectionpb.ServerReflectionCli
 	request := &reflectionpb.ServerReflectionRequest{
 		MessageRequest: &reflectionpb.ServerReflectionRequest_ListServices{ListServices: ""},
 	}
+	retryTimer := time.NewTimer(5 * time.Millisecond)
+	defer retryTimer.Stop()
 
 	for {
 		streamCtx, cancel := context.WithTimeout(ctx, 100*time.Millisecond)
@@ -76,7 +78,8 @@ func waitForService(ctx context.Context, client reflectionpb.ServerReflectionCli
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
-		case <-time.After(5 * time.Millisecond):
+		case <-retryTimer.C:
+			retryTimer.Reset(5 * time.Millisecond)
 		}
 	}
 }

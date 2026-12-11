@@ -155,12 +155,6 @@ func newFDSServer(auth, ref *string) *httptest.Server {
 			}
 		}
 
-		resp, _ := json.Marshal(map[string]any{
-			"fileDescriptorSet": map[string]any{
-				"file": []any{map[string]any{"name": "connectrpc/eliza/v1/eliza.proto", "package": "connectrpc.eliza.v1"}},
-			},
-		})
-
-		_, _ = w.Write(resp)
+		_, _ = w.Write([]byte(`{"fileDescriptorSet":{"file":[{"name":"connectrpc/eliza/v1/eliza.proto","package":"connectrpc.eliza.v1"}]}}`))
 	}))
 }

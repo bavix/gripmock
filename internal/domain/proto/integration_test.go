@@ -153,7 +153,7 @@ func testProxyWithQueryParams(t *testing.T) {
 
 	args := []string{
 		"-S", "service.proto",
-		"grpc+proxy://upstream:4111?timeout=30s&insecureSkipVerify=true",
+		"grpc+proxy://upstream:4111?timeout=30s",
 	}
 
 	result := proto.ParseArgumentsWithBindings(args, args, nil, nil)
@@ -162,7 +162,7 @@ func testProxyWithQueryParams(t *testing.T) {
 
 	bindings := result.ProxyBindings()
 	require.Len(t, bindings, 1)
-	require.Equal(t, "grpc+proxy://upstream:4111?timeout=30s&insecureSkipVerify=true", bindings[0].ProxyURL)
+	require.Equal(t, "grpc+proxy://upstream:4111?timeout=30s", bindings[0].ProxyURL)
 	require.Equal(t, []string{"service.proto"}, bindings[0].Sources)
 }
 

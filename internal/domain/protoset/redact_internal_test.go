@@ -45,8 +45,8 @@ func TestRedactURL(t *testing.T) {
 			wantHasNot: []string{"abc"},
 		},
 		"non credential query untouched": {
-			raw:        "grpc://host:1?timeout=5s&insecureSkipVerify=true",
-			wantHas:    []string{"timeout=5s", "insecureSkipVerify=true"},
+			raw:        "grpc://host:1?timeout=5s&recordDelay=true",
+			wantHas:    []string{"timeout=5s", "recordDelay=true"},
 			wantHasNot: nil,
 		},
 	} {

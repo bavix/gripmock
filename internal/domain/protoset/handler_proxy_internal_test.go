@@ -27,7 +27,7 @@ func TestProxyHandlerParse(t *testing.T) {
 
 	h := &ProxyHandler{}
 
-	src, err := h.Parse("grpcs+capture://api.company.local:443?serverName=api.company.local&bearer=token&timeout=7s&insecureSkipVerify=true")
+	src, err := h.Parse("grpcs+capture://api.company.local:443?serverName=api.company.local&bearer=token&timeout=7s")
 	require.NoError(t, err)
 	require.Equal(t, SourceProxy, src.Type)
 	require.Equal(t, "capture", src.ProxyMode)
@@ -36,7 +36,6 @@ func TestProxyHandlerParse(t *testing.T) {
 	require.Equal(t, 7*time.Second, src.ReflectTimeout)
 	require.Equal(t, "api.company.local", src.ReflectServerName)
 	require.Equal(t, "token", src.ReflectBearer)
-	require.True(t, src.ReflectInsecure)
 }
 
 func TestProxyHandlerParseErrors(t *testing.T) {
@@ -53,6 +52,6 @@ func TestProxyHandlerParseErrors(t *testing.T) {
 	_, err = h.Parse("grpcs+capture://localhost:50051?timeout=oops")
 	require.ErrorContains(t, err, "invalid timeout")
 
-	_, err = h.Parse("grpcs+proxy://localhost:50051?insecureSkipVerify=oops")
-	require.ErrorContains(t, err, "insecureSkipVerify")
+	_, err = h.Parse("grpcs+proxy://localhost:50051?insecureSkipVerify=true")
+	require.ErrorContains(t, err, "insecureSkipVerify is no longer supported")
 }

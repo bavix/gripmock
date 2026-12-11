@@ -5,10 +5,12 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	pathpkg "path"
 	"strconv"
 	"strings"
 	"time"
@@ -44,6 +46,8 @@ type HistoryCall struct {
 }
 
 const maxErrorBodyBytes = 4096
+
+var errInvalidAPIPath = errors.New("sdk: invalid API path")
 
 type HistoryFilter struct {
 	Service   string
@@ -179,12 +183,20 @@ func (c Client) newRequest(method, requestURL string, body []byte, contentType s
 
 //nolint:funcorder
 func (c Client) buildAPIURL(path string) (string, error) {
-	apiURL, err := url.JoinPath(c.BaseURL, path)
+	cleanPath := pathpkg.Clean(path)
+	if pathpkg.IsAbs(path) || cleanPath != path || cleanPath == ".." || strings.HasPrefix(cleanPath, "../") {
+		return "", errInvalidAPIPath
+	}
+
+	apiURL, err := url.Parse(c.BaseURL)
 	if err != nil {
 		return "", fmt.Errorf("sdk: failed to build request URL: %w", err)
 	}
 
-	return apiURL, nil
+	apiURL.Path = pathpkg.Join(apiURL.Path, path)
+	apiURL.RawPath = ""
+
+	return apiURL.String(), nil
 }
 
 //nolint:funcorder // GET requests go through sendRequestQuery instead.
