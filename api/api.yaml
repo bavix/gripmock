@@ -4,7 +4,7 @@ servers:
 security:
   - {}
 info:
-  version: 3.18.4
+  version: 3.24.0
   title: GripMock API Schema
   description: |
     REST control plane for [GripMock](https://github.com/bavix/gripmock), a gRPC mock server.
