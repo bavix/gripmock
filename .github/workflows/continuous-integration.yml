@@ -166,7 +166,10 @@ jobs:
           $proc = Start-Process -FilePath $bin -ArgumentList "--stub=examples", "examples" -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
 
           try {
-            & $bin check --timeout=60s --silent
+            & $bin check --timeout=60s
+            if ($LASTEXITCODE -ne 0) {
+              throw "GripMock readiness check exited with code $LASTEXITCODE"
+            }
           }
           catch {
             Write-Host "Smoke check failed on ports grpc=$($env:GRPC_PORT) http=$($env:HTTP_PORT)"
@@ -339,22 +342,26 @@ jobs:
             New-Item -ItemType Directory -Path "/tmp/cover-e2e" -Force | Out-Null
             New-Item -ItemType Directory -Path "/tmp/cover-check" -Force | Out-Null
             $env:GOCOVERDIR = "/tmp/cover-e2e"
-            $proc = Start-Process -FilePath $bin -ArgumentList "--stub=examples", "examples" -PassThru
+            $proc = Start-Process -FilePath $bin -ArgumentList "--stub=examples", "examples" -NoNewWindow -PassThru
             Remove-Item Env:GOCOVERDIR
           }
           else {
             go build -o $bin .
-            $proc = Start-Process -FilePath $bin -ArgumentList "--stub=examples", "examples" -PassThru
+            $proc = Start-Process -FilePath $bin -ArgumentList "--stub=examples", "examples" -NoNewWindow -PassThru
           }
 
           try {
             if ($env:COLLECT_COVERAGE -eq "true") {
               $env:GOCOVERDIR = "/tmp/cover-check"
-              & $bin check --timeout=60s --silent
-              Remove-Item Env:GOCOVERDIR
             }
-            else {
-              & $bin check --timeout=60s --silent
+
+            & $bin check --timeout=60s
+            if ($LASTEXITCODE -ne 0) {
+              throw "GripMock readiness check exited with code $LASTEXITCODE"
+            }
+
+            if ($env:COLLECT_COVERAGE -eq "true") {
+              Remove-Item Env:GOCOVERDIR
             }
 
             grpctestify examples\

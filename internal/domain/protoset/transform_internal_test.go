@@ -397,13 +397,17 @@ func TestBuildWithDirectoryPath(t *testing.T) {
 
 	ctx := t.Context()
 	tempDir := t.TempDir()
-	protoFile := filepath.Join(tempDir, "test.proto")
+	nestedDir := filepath.Join(tempDir, "nested")
+	require.NoError(t, os.Mkdir(nestedDir, 0o700))
+	protoFile := filepath.Join(nestedDir, "directory_test.proto")
 	require.NoError(t, os.WriteFile(protoFile, []byte("syntax = \"proto3\";"), 0o600))
 
 	results, err := Build(ctx, []string{tempDir}, []string{tempDir}, nil)
 	require.NoError(t, err)
 	require.NotNil(t, results)
 	require.Len(t, results, 1)
+	require.Len(t, results[0].GetFile(), 1)
+	require.Equal(t, "nested/directory_test.proto", results[0].GetFile()[0].GetName())
 }
 
 func TestBuildWithDescriptorOnly(t *testing.T) {
