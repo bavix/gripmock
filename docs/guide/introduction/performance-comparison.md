@@ -12,13 +12,20 @@ gRPC definitions, and `grpctestify` workloads: Bavix Docker, Bavix native
 without Docker, and Tokopedia Docker. Native is a separate reference, not a
 like-for-like Docker deployment.
 
+The primary comparison is Bavix Docker vs Tokopedia Docker: headline throughput
+uses concurrency 100 and `grpctestify` v1.11.14, with one run per matrix point.
+
 | Key result | Measurement |
 | --- | ---: |
-| Bavix exact-match throughput at 500,000 stubs, concurrency 100 | **34,739 req/s** |
-| Bavix native exact-match throughput at 500,000 stubs, concurrency 100 | 42,825 req/s |
-| Tokopedia exact-match throughput at 500,000 stubs, concurrency 100 | 33 req/s |
-| Bavix average startup to reflection-ready, 50 launches | **0.38 s** |
-| Bavix Docker image size, unpacked Linux/amd64 | **56.05 MiB** |
+| Exact-match throughput at 500 stubs, concurrency 100, Bavix Docker vs Tokopedia Docker | **34,293 vs 6,127 req/s (5.6×)** |
+| Exact-match throughput at 500,000 stubs, concurrency 100, Bavix Docker vs Tokopedia Docker | **34,739 vs 33 req/s** |
+| Average startup to reflection-ready, 50 launches, Bavix Docker vs Tokopedia Docker | **0.38 vs 1.64 s** |
+| Published Bavix image size, compressed | **19.17 MB** |
+
+At 500 stubs, Bavix is about 5.6× faster in this run. At 500,000 stubs,
+Tokopedia reaches 33 req/s as its generated gRPC handler routes requests
+through HTTP `/find` and linearly scans the matching stub slice; Bavix uses
+in-process indexed lookup.
 
 ## 1. Throughput and scale
 
@@ -26,11 +33,11 @@ Exact-match throughput for all three configurations. Higher is better. Bavix
 Docker vs Tokopedia Docker is the direct deployment comparison; native is a
 non-Docker reference. Stub counts are categorical, not equal numeric intervals.
 
-| Stubs | Bavix Docker, req/s | Bavix native, req/s | Tokopedia Docker, req/s | Bavix Docker advantage |
-| ---: | ---: | ---: | ---: | ---: |
-| 500 | 34,293 | 42,212 | 6,127 | 5.6× |
-| 10,000 | 34,149 | 42,005 | 545 | 62.6× |
-| 500,000 | 34,739 | 42,825 | 33 | 1,047.6× |
+| Stubs | Bavix Docker, req/s | Bavix native, req/s | Tokopedia Docker, req/s |
+| ---: | ---: | ---: | ---: |
+| 500 | 34,293 | 42,212 | 6,127 |
+| 10,000 | 34,149 | 42,005 | 545 |
+| 500,000 | 34,739 | 42,825 | 33 |
 
 These are concurrency-100 results from one run per matrix point. Bavix Docker
 throughput remains in a narrow range across the three fixture sizes. In this
@@ -86,14 +93,15 @@ chart summarizes 50 launches at 500 stubs.
 | --- | ---: | ---: | ---: |
 | Startup average | 0.38 s | 0.21 s | 1.64 s |
 | Startup maximum | 0.44 s | 0.26 s | 1.92 s |
-| Unpacked Linux/amd64 image | 56.05 MiB | Not a Docker image | 721.48 MiB |
+| Unpacked Linux/amd64 benchmark image | 56.05 MiB | Not a Docker image | 721.48 MiB |
 
 ![Unpacked Docker image sizes](/bench/image-size.svg)
 
 The Bavix benchmark image was built from the same Linux/amd64 executable used
 for native measurements and includes Go debug symbols. These are unpacked local
-image sizes, not compressed registry-transfer sizes. Native executable size is
-not a Docker image and is excluded.
+image sizes, not compressed registry-transfer sizes; the published image's
+compressed size (19.17 MB above) is a different measure. Native executable
+size is not a Docker image and is excluded.
 
 ## 5. Supplementary charts and native-mode reference
 
@@ -143,10 +151,11 @@ patch releases. These results correspond to the patch versions reported above;
 future builds may resolve to newer patches.
 
 Bavix Docker and native runs set `LOG_MESSAGE_CONTENT=false`, avoiding
-request/response JSON serialization for per-call logs. Tokopedia has no
-equivalent setting, so its logging remains unchanged. Both implementations
-used the same protocol definitions, fixtures, client workload, and resource
-limits; the engines were run sequentially, not concurrently.
+request/response JSON serialization for per-call logs. This disabled Bavix
+per-call content logs to match Tokopedia's lighter logging; Tokopedia has no
+equivalent setting. Both implementations used the same protocol definitions,
+fixtures, client workload, and resource limits; the engines were run
+sequentially, not concurrently.
 
 The 90 matrix measurement points and four additional `glob` measurement points
 passed their scenario checks. The `miss` workload intentionally returns a
