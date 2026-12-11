@@ -8,7 +8,7 @@ jobs:
   ui:
     permissions:
       contents: write
-    uses: bavix/.github/.github/workflows/compile-assets.yml@0.5.0
+    uses: bavix/.github/.github/workflows/compile-assets.yml@0.6.0
     secrets: inherit
     with:
       nodejs: 22.x
