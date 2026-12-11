@@ -99,10 +99,11 @@ changelog:
 
 homebrew_casks:
   - name: gripmock
-    repository:
+    repository: &homebrew_tap_repository
       owner: gripmock
       name: homebrew-tap
       branch: master
+      token: "{{ .Env.HOMEBREW_TOKEN }}"
     # Casks should live in the Casks directory (default). Keep explicit for clarity.
     directory: Casks
     ids:
@@ -135,10 +136,7 @@ homebrew_casks:
           end
 
   - name: gripmock-slim
-    repository:
-      owner: gripmock
-      name: homebrew-tap
-      branch: master
+    repository: *homebrew_tap_repository
     directory: Casks
     ids:
       - slim
