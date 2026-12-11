@@ -596,7 +596,7 @@ jobs:
       - name: Download unit coverage
         uses: actions/download-artifact@v8
         with:
-          name: coverage-unit
+          pattern: coverage-unit-job-*
           path: /tmp/cover-unit
 
       - name: Download e2e coverage
@@ -612,10 +612,12 @@ jobs:
           path: /tmp/cover-check
 
       - name: Merge all coverage data
+        shell: bash
         run: |
           mkdir -p /tmp/cover-all
+          printf -v unit_dirs '%s,' /tmp/cover-unit/coverage-unit-job-*/
           go tool covdata merge \
-            -i=/tmp/cover-unit,/tmp/cover-e2e,/tmp/cover-check \
+            -i="${unit_dirs}/tmp/cover-e2e,/tmp/cover-check" \
             -o=/tmp/cover-all
 
       - name: Generate coverage report
