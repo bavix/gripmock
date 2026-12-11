@@ -20,9 +20,8 @@ type Upstream struct {
 	Address string
 	Timeout time.Duration
 
-	TLS                bool
-	ServerName         string
-	InsecureSkipVerify bool
+	TLS        bool
+	ServerName string
 
 	// Client certificate presented to an upstream that asks for one (mTLS), and
 	// the CA that signs the upstream certificate.
@@ -94,12 +93,9 @@ func upstreamTLSConfig(upstream Upstream) (*tls.Config, error) {
 	return cfg, nil
 }
 
-// applyTLSOverrides puts the explicit SNI and the skip-verify switch on top of a
-// built config, so both plain and certificate-backed upstreams honour them.
+// applyTLSOverrides puts explicit SNI on top of a built config.
 func applyTLSOverrides(cfg *tls.Config, upstream Upstream) {
 	if upstream.ServerName != "" {
 		cfg.ServerName = upstream.ServerName
 	}
-
-	cfg.InsecureSkipVerify = upstream.InsecureSkipVerify
 }

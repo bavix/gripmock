@@ -30,10 +30,11 @@ type storage struct {
 	lefts        map[uint32]struct{}
 	methodSorted map[uint32]map[string][]*Stub
 	itemSorted   map[uint64]map[string][]*Stub
-	equalsIndex  map[uint64]map[string]map[string][]*Stub
+	equalsIndex  map[uint64]map[uint64][]*equalsIndexShape
 	unindexed    map[uint64][]*Stub
 	itemsByID    map[uuid.UUID]*Stub
 	sessions     map[string]int
+	similar      similarCache
 }
 
 // newStorage creates a new instance of the storage struct.
@@ -42,10 +43,11 @@ func newStorage() *storage {
 		lefts:        make(map[uint32]struct{}),
 		methodSorted: make(map[uint32]map[string][]*Stub),
 		itemSorted:   make(map[uint64]map[string][]*Stub),
-		equalsIndex:  make(map[uint64]map[string]map[string][]*Stub),
+		equalsIndex:  make(map[uint64]map[uint64][]*equalsIndexShape),
 		unindexed:    make(map[uint64][]*Stub),
 		itemsByID:    make(map[uuid.UUID]*Stub),
 		sessions:     make(map[string]int),
+		similar:      similarCache{snapshots: make(map[uint64]*similarSnapshot)},
 	}
 }
 
@@ -57,10 +59,11 @@ func (s *storage) clear() {
 	s.lefts = make(map[uint32]struct{})
 	s.methodSorted = make(map[uint32]map[string][]*Stub)
 	s.itemSorted = make(map[uint64]map[string][]*Stub)
-	s.equalsIndex = make(map[uint64]map[string]map[string][]*Stub)
+	s.equalsIndex = make(map[uint64]map[uint64][]*equalsIndexShape)
 	s.unindexed = make(map[uint64][]*Stub)
 	s.itemsByID = make(map[uuid.UUID]*Stub)
 	s.sessions = make(map[string]int)
+	s.similar.reset()
 }
 
 // findByMethodAvailable retrieves method stubs visible for session.

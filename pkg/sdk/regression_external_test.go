@@ -139,3 +139,25 @@ func TestWithProtoFilesCompiles(t *testing.T) {
 
 	require.Equal(t, "from-proto-file", getMsg(t, sayHello(t, srv, fds, "Alex")))
 }
+
+func TestWithProtoFilesSupportsEditions(t *testing.T) {
+	t.Parallel()
+
+	for _, edition := range []string{"2024", "2026"} {
+		t.Run(edition, func(t *testing.T) {
+			t.Parallel()
+
+			dir := t.TempDir()
+			path := filepath.Join(dir, "edition.proto")
+			proto := []byte("edition = \"" + edition + "\";\n" + `package test;
+message Request { string name = 1; }
+message Response { string message = 1; }
+service Greeter { rpc SayHello(Request) returns (Response); }
+`)
+			require.NoError(t, os.WriteFile(path, proto, 0o600))
+
+			srv := sdk.NewTestServer(t, sdk.WithProtoFiles(path))
+			defer func() { _ = srv.Close() }()
+		})
+	}
+}

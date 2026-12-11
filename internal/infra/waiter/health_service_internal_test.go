@@ -17,14 +17,21 @@ type stubHealthClient struct {
 	status healthv1.HealthCheckResponse_ServingStatus
 	err    error
 	calls  int
+	block  bool
 }
 
 func (c *stubHealthClient) Check(
-	_ context.Context,
+	ctx context.Context,
 	_ *healthv1.HealthCheckRequest,
 	_ ...grpc.CallOption,
 ) (*healthv1.HealthCheckResponse, error) {
 	c.calls++
+
+	if c.block {
+		<-ctx.Done()
+
+		return nil, ctx.Err()
+	}
 
 	if c.err != nil {
 		return nil, c.err
@@ -69,6 +76,18 @@ func TestWaitForReadyReportsWhyItGaveUp(t *testing.T) {
 	require.Contains(t, err.Error(), "svc")
 	require.Contains(t, err.Error(), "connection refused")
 	require.Contains(t, err.Error(), "waited")
+}
+
+func TestWaitForReadyEnforcesTimeoutWhilePingIsBlocked(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 100*time.Millisecond)
+	defer cancel()
+
+	client := &stubHealthClient{block: true}
+
+	err := NewService(client).WaitForReady(ctx, 10*time.Millisecond, time.Hour, "svc")
+	require.ErrorIs(t, err, ErrServerNotReady)
 }
 
 func TestWaitForReadyReportsNotServing(t *testing.T) {

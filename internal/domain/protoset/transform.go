@@ -8,12 +8,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/bufbuild/protocompile"
+	"github.com/bufbuild/protocompile/experimental/source"
 	"github.com/cockroachdb/errors"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protodesc"
+	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/descriptorpb"
 
+	"github.com/bavix/gripmock/v3/internal/infra/protobundle"
 	"github.com/bavix/gripmock/v3/internal/pbs"
 )
 
@@ -39,37 +41,33 @@ func (c *Configure) Descriptors() []string                             { return 
 func (c *Configure) DescriptorSets() []*descriptorpb.FileDescriptorSet { return c.descriptorSets }
 
 func createDescriptorSet(ctx context.Context, configure *Configure) (*descriptorpb.FileDescriptorSet, error) {
-	failbackResolver, err := pbs.NewResolver()
+	embeddedSources, err := pbs.NewSourceOpener()
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to create fallback resolver")
+		return nil, errors.Wrap(err, "failed to create embedded source opener")
 	}
 
-	compiler := protocompile.Compiler{
-		Resolver: protocompile.CompositeResolver{
-			&protocompile.SourceResolver{
-				ImportPaths: configure.Imports(),
-			},
-			failbackResolver,
-		},
-	}
-
-	files, err := compiler.Compile(ctx, configure.Protos()...)
+	fds, err := protobundle.Compile(ctx, protobundle.CompileParams{
+		Roots:   configure.Imports(),
+		Files:   configure.Protos(),
+		Openers: []source.Opener{embeddedSources},
+	})
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to compile descriptors")
 	}
 
-	fds := &descriptorpb.FileDescriptorSet{
-		File: make([]*descriptorpb.FileDescriptorProto, len(files)),
+	files, err := protodesc.NewFiles(fds)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to link compiled descriptors")
 	}
 
-	for i, file := range files {
-		fdp := protodesc.ToFileDescriptorProto(file)
-		fds.File[i] = fdp
+	files.RangeFiles(func(file protoreflect.FileDescriptor) bool {
+		err = registerGlobalFileOnce(ctx, file.Path(), file.Path(), file)
 
-		err = registerGlobalFileOnce(ctx, fdp.GetName(), file.Path(), file)
-		if err != nil {
-			return nil, err
-		}
+		return err == nil
+	})
+	// RangeFiles has no return value; err captures a registration failure.
+	if err != nil {
+		return nil, err
 	}
 
 	return fds, nil

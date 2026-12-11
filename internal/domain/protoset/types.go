@@ -25,7 +25,6 @@ type Source struct {
 	ReflectServerName string
 	ReflectBearer     string
 	ReflectTimeout    time.Duration
-	ReflectInsecure   bool
 
 	// Client certificate presented to an upstream that requires mTLS, plus the CA
 	// that signs the upstream certificate.

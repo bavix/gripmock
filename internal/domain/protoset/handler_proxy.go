@@ -10,7 +10,7 @@ import (
 	"github.com/cockroachdb/errors"
 )
 
-var errProxySourceInvalidTLS = errors.New("proxy source insecureSkipVerify must be true or false")
+var errProxySourceInsecureSkipVerify = errors.New("proxy source option insecureSkipVerify is no longer supported")
 
 const (
 	proxySchemeParts = 2
@@ -50,7 +50,7 @@ func (h *ProxyHandler) Parse(raw string) (*Source, error) {
 		return nil, errGRPCSourceHasPath
 	}
 
-	timeout, insecure, recordDelay, err := parseProxyQuery(parsed.Query())
+	timeout, recordDelay, err := parseProxyQuery(parsed.Query())
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +68,6 @@ func (h *ProxyHandler) Parse(raw string) (*Source, error) {
 		ReflectServerName: parsed.Query().Get("serverName"),
 		ReflectBearer:     parsed.Query().Get("bearer"),
 		ReflectTimeout:    timeout,
-		ReflectInsecure:   insecure,
 		ReflectClientCert: tlsFiles.ClientCert,
 		ReflectClientKey:  tlsFiles.ClientKey,
 		ReflectCAFile:     tlsFiles.CAFile,
@@ -82,27 +81,20 @@ func (h *ProxyHandler) Process(_ context.Context, _ *Source, _ SourceProcessor) 
 }
 
 // parseProxyQuery reads the switches a proxy URL may carry.
-func parseProxyQuery(query url.Values) (time.Duration, bool, bool, error) {
+func parseProxyQuery(query url.Values) (time.Duration, bool, error) {
 	timeout := defaultReflectTimeout
 
 	if raw := query.Get("timeout"); raw != "" {
 		parsed, err := time.ParseDuration(raw)
 		if err != nil {
-			return 0, false, false, errors.Wrap(err, "invalid timeout")
+			return 0, false, errors.Wrap(err, "invalid timeout")
 		}
 
 		timeout = parsed
 	}
 
-	insecure := false
-
-	if raw := query.Get("insecureSkipVerify"); raw != "" {
-		parsed, err := strconv.ParseBool(raw)
-		if err != nil {
-			return 0, false, false, errProxySourceInvalidTLS
-		}
-
-		insecure = parsed
+	if query.Has("insecureSkipVerify") {
+		return 0, false, errProxySourceInsecureSkipVerify
 	}
 
 	recordDelay := false
@@ -110,13 +102,13 @@ func parseProxyQuery(query url.Values) (time.Duration, bool, bool, error) {
 	if raw := query.Get("recordDelay"); raw != "" {
 		parsed, err := strconv.ParseBool(raw)
 		if err != nil {
-			return 0, false, false, errors.Wrap(err, "invalid recordDelay")
+			return 0, false, errors.Wrap(err, "invalid recordDelay")
 		}
 
 		recordDelay = parsed
 	}
 
-	return timeout, insecure, recordDelay, nil
+	return timeout, recordDelay, nil
 }
 
 func parseProxyScheme(scheme string) (string, bool, error) {

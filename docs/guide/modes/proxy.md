@@ -24,7 +24,6 @@ For descriptor loading options, see [Upstreams with gRPC reflection](/guide/mode
 | `timeout`            | `5s`    | Timeout for upstream requests.                |
 | `bearer`             | —       | Bearer token to include in upstream requests. |
 | `serverName`         | —       | Override TLS server name (SNI).               |
-| `insecureSkipVerify` | `false` | Skip upstream TLS certificate verification.   |
 | `clientCert`         | —       | Client certificate presented to an upstream that requires mTLS. |
 | `clientKey`          | —       | Private key for `clientCert`; both must be given together.      |
 | `caFile`             | —       | CA that signs the upstream certificate (private PKI).           |

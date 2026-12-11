@@ -2,19 +2,25 @@ package protobundle
 
 import (
 	"context"
+	"os"
 	"sort"
 
-	"github.com/bufbuild/protocompile"
+	"github.com/bufbuild/protocompile/experimental/fdp"
+	"github.com/bufbuild/protocompile/experimental/incremental"
+	"github.com/bufbuild/protocompile/experimental/incremental/queries"
+	"github.com/bufbuild/protocompile/experimental/ir"
+	"github.com/bufbuild/protocompile/experimental/report"
+	"github.com/bufbuild/protocompile/experimental/source"
 	"github.com/cockroachdb/errors"
-	"google.golang.org/protobuf/reflect/protodesc"
-	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/descriptorpb"
 )
 
 // CompileParams configures the protocompile compilation.
 type CompileParams struct {
-	Roots []string // import roots for resolver
-	Files []string // relative paths to compile
+	Roots   []string        // import roots for resolver
+	Files   []string        // relative paths to compile
+	Openers []source.Opener // additional sources after filesystem roots and well-known types
 }
 
 // Compile produces a FileDescriptorSet from discovered proto files.
@@ -25,52 +31,50 @@ func Compile(ctx context.Context, params CompileParams) (*descriptorpb.FileDescr
 		return nil, errors.New("no files to compile")
 	}
 
-	compiler := protocompile.Compiler{
-		Resolver: &protocompile.SourceResolver{
-			ImportPaths: params.Roots,
-		},
+	openers := make(source.Openers, 0, len(params.Roots)+1)
+	for _, root := range params.Roots {
+		openers = append(openers, &source.FS{FS: os.DirFS(root)})
 	}
 
-	compiled, err := compiler.Compile(ctx, params.Files...)
+	openers = append(openers, source.WKTs())
+	openers = append(openers, params.Openers...)
+
+	compiled, diagnostics, err := incremental.Run(ctx, incremental.New(), queries.FDS{
+		Opener:    &openers,
+		Session:   new(ir.Session),
+		Workspace: source.NewWorkspace(params.Files...),
+		Options:   fdp.Options{},
+	})
 	if err != nil {
 		return nil, errors.Wrap(err, "protocompile failed")
 	}
 
-	// Collect all file descriptors including transitive dependencies.
-	seen := make(map[string]struct{})
-
-	var descriptors []*descriptorpb.FileDescriptorProto
-
-	for _, file := range compiled {
-		collectDescriptors(file, seen, &descriptors)
+	if compiled[0].Fatal != nil {
+		return nil, errors.Wrap(compiled[0].Fatal, "protocompile failed")
 	}
 
+	diagnosticText, errorCount, _ := (report.Renderer{}).RenderString(diagnostics)
+	if errorCount > 0 {
+		return nil, errors.Newf("protocompile failed: %s", diagnosticText)
+	}
+
+	descriptors := compiled[0].Value.GetFile()
 	// Sort by file name for deterministic output.
 	sort.Slice(descriptors, func(i, j int) bool {
 		return descriptors[i].GetName() < descriptors[j].GetName()
 	})
 
-	return &descriptorpb.FileDescriptorSet{File: descriptors}, nil
-}
+	fds := &descriptorpb.FileDescriptorSet{File: descriptors}
 
-// collectDescriptors recursively collects a file descriptor and its imports.
-func collectDescriptors(
-	file protoreflect.FileDescriptor,
-	seen map[string]struct{},
-	result *[]*descriptorpb.FileDescriptorProto,
-) {
-	path := file.Path()
-	if _, ok := seen[path]; ok {
-		return
+	encoded, err := proto.Marshal(fds)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to encode descriptor set")
 	}
 
-	seen[path] = struct{}{}
-
-	// Collect dependencies first (depth-first).
-	imports := file.Imports()
-	for i := range imports.Len() {
-		collectDescriptors(imports.Get(i).FileDescriptor, seen, result)
+	err = proto.Unmarshal(encoded, fds)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to normalize descriptor set options")
 	}
 
-	*result = append(*result, protodesc.ToFileDescriptorProto(file))
+	return fds, nil
 }

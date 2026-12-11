@@ -10,7 +10,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-const DefaultMaxEdition = 2024
+const DefaultMaxEdition = 2026
 
 // DiscoverParams configures proto file discovery across roots.
 type DiscoverParams struct {

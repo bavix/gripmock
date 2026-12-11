@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package indexregression;
+
+service MixedTypes {
+  rpc Check(MixedRequest) returns (MixedResponse);
+}
+
+message MixedRequest {
+  string x = 1;
+  int32 y = 2;
+}
+
+message MixedResponse {
+  string result = 1;
+}

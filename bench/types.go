@@ -8,10 +8,9 @@ type startupStats struct {
 }
 
 type meta struct {
-	Image    string             `json:"image"`
-	SizeMB   map[string]float64 `json:"size_mb"`
-	Startup  startupStats       `json:"startup"`
-	MemoryMB float64            `json:"memory_mb"`
+	Image   string             `json:"image"`
+	SizeMB  map[string]float64 `json:"size_mb"`
+	Startup startupStats       `json:"startup"`
 }
 
 type throughputPoint struct {

@@ -202,7 +202,7 @@ func (p *processor) addFile(ctx context.Context, filePath, fileType string) {
 
 	switch fileType {
 	case fileTypeProto:
-		p.protos = append(p.protos, relPath)
+		p.protos = append(p.protos, filepath.ToSlash(relPath))
 	case fileTypeDescriptor:
 		p.descriptors = append(p.descriptors, fileAbs)
 	default:

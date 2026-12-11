@@ -16,9 +16,9 @@ const (
 	canvasW = 1100
 	canvasH = 560
 
-	plotLeft   = 90.0
+	plotLeft   = 115.0
 	plotRight  = 1060.0
-	plotTop    = 90.0
+	plotTop    = 110.0
 	plotBottom = 470.0
 	plotWidth  = plotRight - plotLeft
 	plotHeight = plotBottom - plotTop
@@ -43,7 +43,10 @@ func runChart() {
 	renderScalingCharts(counts, outDir)
 	renderScenarioChart(counts, outDir, "miss", "throughput-miss.svg",
 		"Throughput vs Stub Count -- No Match",
-		"Peak requests/sec when no stub can match, so every stub is examined")
+		"Peak requests/sec for requests that match no stub")
+	renderScenarioChart(counts, outDir, "mixed", "throughput-mixed.svg",
+		"Throughput vs Stub Count -- Mixed Unary Workload",
+		"Peak requests/sec across GetProduct and CreateOrder calls")
 	renderMatcherChart(counts[0], outDir)
 	renderCPUChart(counts, outDir)
 	renderStartupChart(counts[0], outDir)
@@ -66,10 +69,9 @@ func renderScalingCharts(counts []int, outDir string) {
 		labels[i] = humanCount(count)
 
 		for k, engine := range engines {
-			m := readJSON[meta](filepath.Join(dir, engine+"-meta.json"))
-
 			metrics["rps"][k][i] = peakRPS(filepath.Join(dir, engine+"-equals-throughput.json"))
-			metrics["memory"][k][i] = m.MemoryMB
+			u := readJSON[usage](filepath.Join(dir, engine+"-equals-usage.json"))
+			metrics["memory"][k][i] = u.MemAvgMB
 		}
 	}
 
@@ -81,10 +83,10 @@ func renderScalingCharts(counts []int, outDir string) {
 	))
 
 	write(filepath.Join(outDir, "memory-usage.svg"), renderChart(
-		"Memory vs Stub Count",
-		"Resident memory with the stub set loaded",
+		"Average Memory Under Load",
+		"Equals at concurrency 100; Docker stats for containers, process RSS for native",
 		labels, newSeries(metrics["memory"][0], metrics["memory"][1], metrics["memory"][2]),
-		func(v float64) string { return fmt.Sprintf("%.0f MB", v) },
+		func(v float64) string { return fmt.Sprintf("%.0f MiB", v) },
 	))
 
 }
@@ -148,22 +150,41 @@ func renderCPUChart(counts []int, outDir string) {
 
 func renderMatcherChart(count int, outDir string) {
 	dir := fmt.Sprintf("results-%d", count)
-	scenarios := []string{"equals", "contains", "matches"}
+	scenarios := []string{"equals", "contains", "matches", "glob"}
 
 	var vals [3][]float64
+	var missing [3][]bool
 
 	for k, engine := range engines {
 		vals[k] = make([]float64, len(scenarios))
+		missing[k] = make([]bool, len(scenarios))
 		for i, scenario := range scenarios {
-			vals[k][i] = peakRPS(filepath.Join(dir, engine+"-"+scenario+"-throughput.json"))
+			path := filepath.Join(dir, engine+"-"+scenario+"-throughput.json")
+			if scenario == "glob" {
+				points, ok := readJSONOpt[[]throughputPoint](path)
+				if !ok {
+					missing[k][i] = true
+					continue
+				}
+				for _, point := range points {
+					vals[k][i] = max(vals[k][i], point.RPS)
+				}
+				continue
+			}
+			vals[k][i] = peakRPS(path)
 		}
+	}
+
+	all := newSeries(vals[0], vals[1], vals[2])
+	for k := range all {
+		all[k].missing = missing[k]
 	}
 
 	write(filepath.Join(outDir, "matcher-kinds.svg"), renderChart(
 		"Matcher Kinds",
-		fmt.Sprintf("Peak requests/sec at %s stubs, by the matcher every stub is written with. Higher is better", humanCount(count)),
-		[]string{"equals", "contains", "matches"},
-		newSeries(vals[0], vals[1], vals[2]),
+		fmt.Sprintf("Peak requests/sec at %s stubs by matcher type. Higher is better; missing measurements are N/A", humanCount(count)),
+		scenarios,
+		all,
 		func(v float64) string { return fmt.Sprintf("%.0f", v) },
 	))
 }
@@ -182,12 +203,10 @@ func renderLatencyChart(count int, outDir string) {
 		}
 	}
 
-	bavixReport := readJSON[benchReport](filepath.Join(dir, "bavix-equals.json"))
-
 	write(filepath.Join(outDir, "latency-percentiles.svg"), renderChart(
 		"Latency Distribution",
-		fmt.Sprintf("At %s stubs, concurrency=%s. Lower is better",
-			humanCount(count), bavixReport.OptionsResolved["concurrency"].Value),
+		fmt.Sprintf("At %s stubs, merged across the concurrency sweep. Lower is better",
+			humanCount(count)),
 		labels, newSeries(vals[0], vals[1], vals[2]),
 		func(v float64) string { return fmt.Sprintf("%.2f ms", v) },
 	))
@@ -224,34 +243,41 @@ func renderImageSizeChart(count int, outDir string) {
 	tkpdMeta := readJSON[meta](filepath.Join(dir, "tkpd-meta.json"))
 
 	if !comparableSizes(bavixMeta.SizeMB, tkpdMeta.SizeMB) {
-		log.Printf("skipping image-size.svg: no registry manifest for %q or %q (an unpublished tag has none, so compressed per-platform sizes cannot be read)",
-			bavixMeta.Image, tkpdMeta.Image)
+		log.Printf("skipping image-size.svg: missing local amd64 artifact size")
 
 		return
 	}
 
 	write(filepath.Join(outDir, "image-size.svg"), renderChart(
-		"Docker Image Size (Compressed)",
-		fmt.Sprintf("%s vs %s, compressed layers from the registry manifest", bavixMeta.Image, tkpdMeta.Image),
-		[]string{"linux/amd64", "linux/arm64"},
+		"Docker Image Size (Unpacked)",
+		"Local linux/amd64 image sizes",
+		[]string{"linux/amd64"},
 		[]series{
-			{id: "bavix", label: "bavix/gripmock", from: "#34d399", to: "#059669", value: "#86efac", legend: "#d1fae5",
-				values: []float64{bavixMeta.SizeMB["amd64"], bavixMeta.SizeMB["arm64"]}},
-			{id: "tkpd", label: "tkpd/gripmock", from: "#f59e0b", to: "#d97706", value: "#fcd34d", legend: "#fef3c7",
-				values: []float64{tkpdMeta.SizeMB["amd64"], tkpdMeta.SizeMB["arm64"]}},
+			{id: "bavix", label: dockerImageLabel(bavixMeta.Image), from: "#2FBF8F", to: "#2FBF8F", value: "#F4F7FB", legend: "#B6C2D2",
+				values: []float64{bavixMeta.SizeMB["amd64"]}},
+			{id: "tkpd", label: "Tokopedia " + imageVersion(tkpdMeta.Image) + " (Docker)", from: "#F4B24E", to: "#F4B24E", value: "#F4F7FB", legend: "#B6C2D2",
+				values: []float64{tkpdMeta.SizeMB["amd64"]}},
 		},
-		func(v float64) string { return fmt.Sprintf("%.2f MB", v) },
+		func(v float64) string { return fmt.Sprintf("%.2f MiB", v) },
 	))
 }
 
 func comparableSizes(a, b map[string]float64) bool {
 	for _, sizes := range []map[string]float64{a, b} {
-		if sizes["amd64"] == 0 || sizes["arm64"] == 0 {
+		if sizes["amd64"] == 0 {
 			return false
 		}
 	}
 
 	return true
+}
+
+func dockerImageLabel(image string) string {
+	if version := imageVersion(image); version != "" {
+		return "GripMock " + version
+	}
+
+	return "GripMock"
 }
 
 // readJSONOpt returns the zero value when the file is absent, for artefacts a
@@ -290,13 +316,14 @@ func write(path, content string) {
 }
 
 type series struct {
-	id     string
-	label  string
-	from   string
-	to     string
-	value  string
-	legend string
-	values []float64
+	id      string
+	label   string
+	from    string
+	to      string
+	value   string
+	legend  string
+	values  []float64
+	missing []bool
 }
 
 // axis maps a value to a fraction of the plot height. It is deliberately
@@ -307,15 +334,14 @@ type axis struct {
 	max float64
 }
 
-// minVisible keeps a bar for a very small value from vanishing entirely, so
-// its printed figure still has something to sit on.
-const minVisible = 0.005
-
 func newAxis(all []series) axis {
 	maxVal := 0.0
 
 	for _, s := range all {
-		for _, v := range s.values {
+		for i, v := range s.values {
+			if i < len(s.missing) && s.missing[i] {
+				continue
+			}
 			maxVal = max(maxVal, v)
 		}
 	}
@@ -333,7 +359,7 @@ func (a axis) fraction(value float64) float64 {
 		return 0
 	}
 
-	return max(minVisible, value/a.max)
+	return value / a.max
 }
 
 // ticks returns the gridline values from the top of the axis down.
@@ -353,26 +379,20 @@ func renderChart(title, subtitle string, categories []string, all []series, form
 
 	var b strings.Builder
 
-	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">`, canvasW, canvasH, canvasW, canvasH)
-	b.WriteString("\n<defs>\n")
-	b.WriteString(`<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1220"/><stop offset="100%" stop-color="#111827"/></linearGradient>` + "\n")
-
-	for _, s := range all {
-		fmt.Fprintf(&b, `<linearGradient id="%s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%%" stop-color="%s"/><stop offset="100%%" stop-color="%s"/></linearGradient>`+"\n", s.id, s.from, s.to)
-	}
-
-	b.WriteString("</defs>\n")
-	fmt.Fprintf(&b, `<rect x="0" y="0" width="%d" height="%d" fill="url(#bg)" rx="16"/>`+"\n", canvasW, canvasH)
-	fmt.Fprintf(&b, `<text x="90" y="44" fill="#f9fafb" font-size="28" font-family="%s" font-weight="700">%s</text>`+"\n", fontFamily, escape(title))
-	fmt.Fprintf(&b, `<text x="90" y="70" fill="#9ca3af" font-size="16" font-family="%s">%s</text>`+"\n", fontFamily, escape(subtitle))
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-labelledby="chart-title chart-description">`+"\n", canvasW, canvasH, canvasW, canvasH)
+	fmt.Fprintf(&b, `<title id="chart-title">%s</title>`+"\n", escape(title))
+	fmt.Fprintf(&b, `<desc id="chart-description">%s. %s. Linear scale from zero. Categories: %s.</desc>`+"\n", escape(title), escape(subtitle), escape(strings.Join(categories, ", ")))
+	fmt.Fprintf(&b, `<rect x="0" y="0" width="%d" height="%d" fill="#0B1220"/>`+"\n", canvasW, canvasH)
+	fmt.Fprintf(&b, `<text x="90" y="48" fill="#F4F7FB" font-size="32" font-family="%s" font-weight="700">%s</text>`+"\n", fontFamily, escape(title))
+	fmt.Fprintf(&b, `<text x="90" y="78" fill="#B6C2D2" font-size="17" font-family="%s">%s</text>`+"\n", fontFamily, escape(subtitle))
 
 	gridlines := scale.ticks()
 
 	for i, value := range gridlines {
 		y := plotTop + float64(i)*(plotHeight/float64(len(gridlines)-1))
 
-		fmt.Fprintf(&b, `<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#1f2937" stroke-width="1"/>`+"\n", plotLeft, y, plotRight, y)
-		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="end" fill="#9ca3af" font-size="12" font-family="%s">%s</text>`+"\n",
+		fmt.Fprintf(&b, `<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#2B394C" stroke-width="1"/>`+"\n", plotLeft, y, plotRight, y)
+		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="end" fill="#B6C2D2" font-size="15" font-family="%s">%s</text>`+"\n",
 			plotLeft-10, y+5, fontFamily, format(value))
 	}
 
@@ -381,8 +401,8 @@ func renderChart(title, subtitle string, categories []string, all []series, form
 	for k, s := range all {
 		x := 90 + float64(k)*220
 
-		fmt.Fprintf(&b, `<rect x="%.0f" y="514" width="14" height="14" fill="url(#%s)" rx="3"/>`+"\n", x, s.id)
-		fmt.Fprintf(&b, `<text x="%.0f" y="526" fill="%s" font-size="13" font-family="%s">%s</text>`+"\n", x+22, s.legend, fontFamily, escape(s.label))
+		fmt.Fprintf(&b, `<rect x="%.0f" y="524" width="14" height="14" fill="%s" rx="3"/>`+"\n", x, s.from)
+		fmt.Fprintf(&b, `<text x="%.0f" y="537" fill="%s" font-size="14" font-family="%s">%s</text>`+"\n", x+22, s.legend, fontFamily, escape(s.label))
 	}
 
 	b.WriteString("</svg>\n")
@@ -391,11 +411,42 @@ func renderChart(title, subtitle string, categories []string, all []series, form
 }
 
 func newSeries(bavix, native, tkpd []float64) []series {
-	return []series{
-		{id: "bavix", label: "bavix/gripmock (Docker)", from: "#34d399", to: "#059669", value: "#86efac", legend: "#d1fae5", values: bavix},
-		{id: "native", label: "bavix/gripmock (native)", from: "#60a5fa", to: "#2563eb", value: "#bfdbfe", legend: "#dbeafe", values: native},
-		{id: "tkpd", label: "tkpd/gripmock (Docker)", from: "#f59e0b", to: "#d97706", value: "#fcd34d", legend: "#fef3c7", values: tkpd},
+	versions := [2]string{imageVersion(os.Getenv("BAVIX_IMAGE")), imageVersion(os.Getenv("TKPD_IMAGE"))}
+	if dirs := sweepDirs(); len(dirs) > 0 {
+		dir := fmt.Sprintf("results-%d", dirs[0])
+		if m, ok := readJSONOpt[meta](filepath.Join(dir, "bavix-meta.json")); ok && m.Image != "" {
+			versions[0] = imageVersion(m.Image)
+		}
+		if m, ok := readJSONOpt[meta](filepath.Join(dir, "tkpd-meta.json")); ok && m.Image != "" {
+			versions[1] = imageVersion(m.Image)
+		}
 	}
+	bavixVersion, tkpdVersion := "", ""
+	if versions[0] != "" {
+		bavixVersion = " " + versions[0]
+	}
+	if versions[1] != "" {
+		tkpdVersion = " " + versions[1]
+	}
+
+	return []series{
+		{id: "bavix", label: "Bavix" + bavixVersion + " (Docker)", from: "#2FBF8F", to: "#2FBF8F", value: "#F4F7FB", legend: "#B6C2D2", values: bavix},
+		{id: "native", label: "Bavix" + bavixVersion + " (native)", from: "#6FA8FF", to: "#6FA8FF", value: "#F4F7FB", legend: "#B6C2D2", values: native},
+		{id: "tkpd", label: "Tokopedia" + tkpdVersion + " (Docker)", from: "#F4B24E", to: "#F4B24E", value: "#F4F7FB", legend: "#B6C2D2", values: tkpd},
+	}
+}
+
+func imageVersion(image string) string {
+	if i := strings.LastIndex(image, ":"); i >= 0 {
+		version := strings.TrimPrefix(image[i+1:], "v")
+		if strings.Count(version, ".") == 1 {
+			version += ".0"
+		}
+
+		return "v" + version
+	}
+
+	return ""
 }
 
 // drawBars encodes each value as length from the axis floor. That reading only
@@ -412,14 +463,18 @@ func drawBars(b *strings.Builder, scale axis, categories []string, all []series,
 
 		for k, s := range all {
 			x := slotStart + float64(k)*(width+barGap)
+			if i < len(s.missing) && s.missing[i] {
+				fmt.Fprintf(b, `<text x="%.1f" y="%.1f" text-anchor="middle" fill="%s" font-size="15" font-family="%s">N/A</text>`+"\n", x+width/2, plotBottom-8, s.value, fontFamily)
+				continue
+			}
 			h := scale.fraction(s.values[i]) * plotHeight
 			y := plotBottom - h
 
-			fmt.Fprintf(b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="url(#%s)" rx="8"/>`+"\n", x, y, width, h, s.id)
-			fmt.Fprintf(b, `<text x="%.1f" y="%.1f" text-anchor="middle" fill="%s" font-size="11" font-family="%s">%s</text>`+"\n", x+width/2, y-8, s.value, fontFamily, format(s.values[i]))
+			fmt.Fprintf(b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" rx="3"/>`+"\n", x, y, width, h, s.from)
+			fmt.Fprintf(b, `<text x="%.1f" y="%.1f" text-anchor="middle" fill="%s" font-size="15" font-family="%s">%s</text>`+"\n", x+width/2, y-8, s.value, fontFamily, format(s.values[i]))
 		}
 
-		fmt.Fprintf(b, `<text x="%.1f" y="498" text-anchor="middle" fill="#e5e7eb" font-size="13" font-family="%s">%s</text>`+"\n", slotStart+group/2, fontFamily, escape(cat))
+		fmt.Fprintf(b, `<text x="%.1f" y="510" text-anchor="middle" fill="#F4F7FB" font-size="15" font-family="%s">%s</text>`+"\n", slotStart+group/2, fontFamily, escape(cat))
 	}
 }
 
@@ -441,6 +496,23 @@ func main() {
 
 		if err := generateDataset(count, os.Args[3], os.Args[4]); err != nil {
 			log.Fatalf("generate dataset: %v", err)
+		}
+
+		return
+	}
+
+	if len(os.Args) > 1 && os.Args[1] == "mixed" {
+		if len(os.Args) != 5 {
+			log.Fatalf("usage: %s mixed <count> <stubs.json> <tests-dir>", os.Args[0])
+		}
+
+		var count int
+		if _, err := fmt.Sscanf(os.Args[2], "%d", &count); err != nil || count < 1 {
+			log.Fatalf("invalid stub count %q", os.Args[2])
+		}
+
+		if err := generateMixedDataset(count, os.Args[3], os.Args[4]); err != nil {
+			log.Fatalf("generate mixed dataset: %v", err)
 		}
 
 		return

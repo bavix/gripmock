@@ -1,7 +1,14 @@
 package stuber
 
 import (
+	"math/bits"
+	"path"
 	"regexp/syntax"
+	"slices"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/zeebo/xxh3"
 
 	"github.com/bavix/gripmock/v3/internal/infra/deeply"
 )
@@ -13,49 +20,128 @@ import (
 // changes how candidates are matched or ranked, and the caller falls back to
 // the full set whenever the index cannot answer (see searcher.searchOptimized).
 //
-// Soundness. A stub is indexed only when its input is a plain `equals` block
-// with string values and no other matcher kind. Such a stub matches a query
-// only if *every* one of its equals pairs is present in the query, so in
-// particular its indexed pair must be. Probing the query's own fields
-// therefore cannot miss a stub that would have matched. String expectations
-// compare by exact equality (see fieldValueEquals), so a string-keyed map is
-// an exact lookup rather than an approximation.
+// Soundness. Every indexed field is necessary for a match, even when other
+// fields are nested or non-string; the full matcher still checks every field.
 
-// indexKeyFor reports the field a stub is indexed under -- its
-// lexicographically smallest equals key -- and whether it can be indexed at
-// all. Using a single, deterministic key keeps each stub in exactly one
-// bucket, so a lookup never returns the same stub twice.
-func indexKeyFor(stub *Stub) (string, string, bool) {
+type equalsIndexShape struct {
+	keys    []string
+	byField map[string]map[string][]*Stub
+}
+
+const (
+	shapeHashMix            = uint64(0x9e3779b97f4a7c15)
+	shapeHashRotateMask     = uint64(63)
+	shapeHashLengthMultiply = uint64(0x517cc1b727220a95)
+)
+
+func indexShapeFor(stub *Stub) (map[string]any, bool, uint64, bool) {
 	fields, pattern, ok := indexableFields(stub)
 	if !ok {
-		return "", "", false
+		return nil, false, 0, false
 	}
 
-	var key, value string
+	allowPartialEquals := len(stub.Matchers()[0].Equals) > 0 && !pattern
+	indexable := false
 
-	first := true
-
-	for k, v := range fields {
-		s, isString := v.(string)
+	for _, value := range fields {
+		str, isString := value.(string)
 		if !isString {
-			return "", "", false
+			if allowPartialEquals {
+				continue
+			}
+
+			return nil, false, 0, false
 		}
 
 		if pattern {
-			literal, isLiteral := anchoredLiteral(s)
-			if !isLiteral {
-				return "", "", false
+			if _, isLiteral := anchoredLiteral(str); !isLiteral {
+				return nil, false, 0, false
 			}
-
-			s = literal
 		}
 
-		if first || k < key {
-			key, value, first = k, s, false
+		indexable = true
+	}
+
+	if !indexable {
+		return nil, false, 0, false
+	}
+
+	return fields, pattern, indexShapeHash(fields), true
+}
+
+func indexShapeHash(fields map[string]any) uint64 {
+	var sum, xor, count uint64
+
+	for key, value := range fields {
+		if _, isString := value.(string); !isString {
+			continue
+		}
+
+		hash := xxh3.HashString(key)
+		sum += hash * shapeHashMix
+		xor ^= bits.RotateLeft64(hash, int(hash&shapeHashRotateMask))
+		count++
+	}
+
+	return sum ^ xor ^ count*shapeHashLengthMultiply
+}
+
+func indexShapeFields(fields map[string]any) []string {
+	keys := make([]string, 0, len(fields))
+	for key, value := range fields {
+		if _, isString := value.(string); isString {
+			keys = append(keys, key)
 		}
 	}
 
-	return key, value, true
+	slices.Sort(keys)
+
+	return keys
+}
+
+func findIndexShape(shapes []*equalsIndexShape, fields map[string]any) *equalsIndexShape {
+	fieldCount := 0
+
+	for _, value := range fields {
+		if _, isString := value.(string); isString {
+			fieldCount++
+		}
+	}
+
+	for _, shape := range shapes {
+		if len(shape.keys) != fieldCount {
+			continue
+		}
+
+		matches := true
+
+		for _, key := range shape.keys {
+			if _, isString := fields[key].(string); !isString {
+				matches = false
+
+				break
+			}
+		}
+
+		if matches {
+			return shape
+		}
+	}
+
+	return nil
+}
+
+func indexValue(value any, pattern bool) (string, bool) {
+	str, ok := value.(string)
+	if !ok {
+		return "", false
+	}
+
+	if pattern {
+		return anchoredLiteral(str)
+	}
+
+	return str, true
 }
 
 func anchoredLiteral(pattern string) (string, bool) {
@@ -99,8 +185,12 @@ func indexableFields(stub *Stub) (map[string]any, bool, bool) {
 	}
 
 	in := stub.Matchers()[0]
-	if len(in.Glob) > 0 || len(in.AnyOf) > 0 {
+	if len(in.AnyOf) > 0 {
 		return nil, false, false
+	}
+
+	if len(in.Glob) > 0 {
+		return globIndexableFields(in)
 	}
 
 	switch {
@@ -119,34 +209,118 @@ func indexableFields(stub *Stub) (map[string]any, bool, bool) {
 	return nil, false, false
 }
 
+func globIndexableFields(in InputData) (map[string]any, bool, bool) {
+	if len(in.Equals)+len(in.Contains)+len(in.Matches) > 0 {
+		return nil, false, false
+	}
+
+	fields := make(map[string]any, len(in.Glob))
+	for key, value := range in.Glob {
+		pattern, ok := value.(string)
+		if !ok {
+			return nil, false, false
+		}
+
+		literal, ok := globLiteral(pattern)
+		if !ok {
+			return nil, false, false
+		}
+
+		fields[key] = literal
+	}
+
+	return fields, false, true
+}
+
+func globLiteral(pattern string) (string, bool) {
+	if !utf8.ValidString(pattern) || strings.ContainsRune(pattern, utf8.RuneError) {
+		return "", false
+	}
+
+	chars := []rune(pattern)
+	literal := make([]rune, 0, len(chars))
+
+	for i := 0; i < len(chars); {
+		char, next, ok := globLiteralRune(chars, i)
+		if !ok {
+			return "", false
+		}
+
+		literal = append(literal, char)
+		i = next
+	}
+
+	value := string(literal)
+	matched, err := path.Match(pattern, value)
+
+	return value, err == nil && matched
+}
+
+func globLiteralRune(chars []rune, i int) (rune, int, bool) {
+	switch chars[i] {
+	case '\\':
+		if i+1 == len(chars) {
+			return 0, 0, false
+		}
+
+		return chars[i+1], i + len(`\x`), true
+	case '*', '?':
+		return 0, 0, false
+	case '[':
+		if i+2 >= len(chars) || chars[i+2] != ']' || chars[i+1] == '!' || chars[i+1] == '^' {
+			return 0, 0, false
+		}
+
+		return chars[i+1], i + len(`[x]`), true
+	default:
+		return chars[i], i + 1, true
+	}
+}
+
 // indexStub adds a stub to the per-(service, method) equals index, or to the
 // unindexed list when it cannot be indexed.
 func (s *storage) indexStub(index uint64, stub *Stub) {
-	key, value, ok := indexKeyFor(stub)
+	fields, pattern, shapeKey, ok := indexShapeFor(stub)
 	if !ok {
 		s.unindexed[index] = append(s.unindexed[index], stub)
 
 		return
 	}
 
-	byField := s.equalsIndex[index]
-	if byField == nil {
-		byField = make(map[string]map[string][]*Stub, 1)
-		s.equalsIndex[index] = byField
+	byShape := s.equalsIndex[index]
+	if byShape == nil {
+		byShape = make(map[uint64][]*equalsIndexShape, 1)
+		s.equalsIndex[index] = byShape
 	}
 
-	byValue := byField[key]
-	if byValue == nil {
-		byValue = make(map[string][]*Stub, 1)
-		byField[key] = byValue
+	shape := findIndexShape(byShape[shapeKey], fields)
+	if shape == nil {
+		shape = &equalsIndexShape{
+			keys:    indexShapeFields(fields),
+			byField: make(map[string]map[string][]*Stub, len(fields)),
+		}
+		byShape[shapeKey] = append(byShape[shapeKey], shape)
 	}
 
-	byValue[value] = append(byValue[value], stub)
+	for key, expected := range fields {
+		value, indexable := indexValue(expected, pattern)
+		if !indexable {
+			continue
+		}
+
+		byValue := shape.byField[key]
+		if byValue == nil {
+			byValue = make(map[string][]*Stub, 1)
+			shape.byField[key] = byValue
+		}
+
+		byValue[value] = append(byValue[value], stub)
+	}
 }
 
 // deindexStub reverses indexStub.
 func (s *storage) deindexStub(index uint64, stub *Stub) {
-	key, value, ok := indexKeyFor(stub)
+	fields, pattern, shapeKey, ok := indexShapeFor(stub)
 	if !ok {
 		s.unindexed[index] = removeSortedStubByID(s.unindexed[index], stub.ID)
 		if len(s.unindexed[index]) == 0 {
@@ -156,35 +330,64 @@ func (s *storage) deindexStub(index uint64, stub *Stub) {
 		return
 	}
 
-	byField, exists := s.equalsIndex[index]
+	byShape, exists := s.equalsIndex[index]
 	if !exists {
 		return
 	}
 
-	byValue, exists := byField[key]
-	if !exists {
+	shape := findIndexShape(byShape[shapeKey], fields)
+	if shape == nil {
 		return
 	}
 
-	byValue[value] = removeSortedStubByID(byValue[value], stub.ID)
-	if len(byValue[value]) == 0 {
-		delete(byValue, value)
+	deindexShape(shape, stub, fields, pattern)
+
+	if len(shape.byField) == 0 {
+		removeIndexShape(byShape, shapeKey, shape)
 	}
 
-	if len(byValue) == 0 {
-		delete(byField, key)
-	}
-
-	if len(byField) == 0 {
+	if len(byShape) == 0 {
 		delete(s.equalsIndex, index)
 	}
 }
 
-// indexedCandidates returns the stubs that could match queryData, or ok=false
-// when the index cannot be used for this query (multi-message streams, empty
-// input, or a service/method that has no indexed stubs at all). The result
-// still has to go through the normal matcher: it is a superset filter, not a
-// match.
+func removeIndexShape(
+	byShape map[uint64][]*equalsIndexShape,
+	shapeHash uint64,
+	target *equalsIndexShape,
+) {
+	shapes := slices.DeleteFunc(byShape[shapeHash], func(shape *equalsIndexShape) bool {
+		return shape == target
+	})
+	if len(shapes) == 0 {
+		delete(byShape, shapeHash)
+	} else {
+		byShape[shapeHash] = shapes
+	}
+}
+
+func deindexShape(shape *equalsIndexShape, stub *Stub, fields map[string]any, pattern bool) {
+	for key, expected := range fields {
+		value, indexable := indexValue(expected, pattern)
+		if !indexable {
+			continue
+		}
+
+		byValue := shape.byField[key]
+
+		byValue[value] = removeSortedStubByID(byValue[value], stub.ID)
+		if len(byValue[value]) == 0 {
+			delete(byValue, value)
+		}
+
+		if len(byValue) == 0 {
+			delete(shape.byField, key)
+		}
+	}
+}
+
+// indexedCandidates returns a safe candidate superset, with one narrow posting
+// per matcher shape, or ok=false when the index cannot be used.
 func (s *storage) indexedCandidates(indexes []uint64, queryData map[string]any) ([]*Stub, bool) {
 	if len(queryData) == 0 {
 		return nil, false
@@ -196,31 +399,21 @@ func (s *storage) indexedCandidates(indexes []uint64, queryData map[string]any) 
 	var (
 		candidates []*Stub
 		usable     bool
-		spellings  [3]string
 	)
 
 	for _, index := range indexes {
 		candidates = append(candidates, s.unindexed[index]...)
 
-		byField, exists := s.equalsIndex[index]
+		byShape, exists := s.equalsIndex[index]
 		if !exists {
 			continue
 		}
 
 		usable = true
 
-		for queryKey, queryValue := range queryData {
-			value, probeable := indexProbeValue(queryValue)
-			if !probeable {
-				continue
-			}
-
-			// equals() resolves a stub key against the query through
-			// findValueWithVariations, so a stub key K matches query key Q
-			// when Q is K, camelCase(K) or snake_case(K). Probing those three
-			// forms of Q covers every K that could have matched.
-			for _, key := range keyVariations(queryKey, &spellings) {
-				candidates = append(candidates, byField[key][value]...)
+		for _, shapes := range byShape {
+			for _, shape := range shapes {
+				candidates = append(candidates, narrowestShapePosting(shape, queryData)...)
 			}
 		}
 	}
@@ -230,6 +423,33 @@ func (s *storage) indexedCandidates(indexes []uint64, queryData map[string]any) 
 	}
 
 	return candidates, true
+}
+
+func narrowestShapePosting(shape *equalsIndexShape, queryData map[string]any) []*Stub {
+	var narrowest []*Stub
+
+	for _, key := range shape.keys {
+		queryValue, exists := findValueWithVariations(queryData, key)
+		if !exists {
+			return nil
+		}
+
+		value, probeable := indexProbeValue(queryValue)
+		if !probeable {
+			continue
+		}
+
+		posting := shape.byField[key][value]
+		if len(posting) == 0 {
+			return nil
+		}
+
+		if narrowest == nil || len(posting) < len(narrowest) {
+			narrowest = posting
+		}
+	}
+
+	return narrowest
 }
 
 func indexProbeValue(value any) (string, bool) {
@@ -243,35 +463,4 @@ func indexProbeValue(value any) (string, bool) {
 	}
 
 	return deeply.Stringify(value)
-}
-
-// keyVariations fills dst with the distinct stub-side spellings a query key can
-// resolve to and returns the filled prefix. The caller owns dst so probing a
-// query costs no allocation.
-func keyVariations(queryKey string, dst *[3]string) []string {
-	dst[0] = queryKey
-	filled := 1
-
-	for _, candidate := range [2]string{toSnakeCase(queryKey), toCamelCase(queryKey)} {
-		if candidate == "" {
-			continue
-		}
-
-		duplicate := false
-
-		for i := range filled {
-			if dst[i] == candidate {
-				duplicate = true
-
-				break
-			}
-		}
-
-		if !duplicate {
-			dst[filled] = candidate
-			filled++
-		}
-	}
-
-	return dst[:filled]
 }

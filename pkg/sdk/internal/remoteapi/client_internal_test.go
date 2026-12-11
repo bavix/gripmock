@@ -40,6 +40,13 @@ func newTestClient(ts *httptest.Server, session string) Client {
 	return Client{BaseURL: ts.URL, HTTPClient: ts.Client(), Session: session}
 }
 
+func TestBuildAPIURLRejectsPathTraversal(t *testing.T) {
+	t.Parallel()
+
+	_, err := (Client{BaseURL: "https://example.test/api"}).buildAPIURL("../admin")
+	require.ErrorContains(t, err, "invalid API path")
+}
+
 func TestClientAddStub(t *testing.T) {
 	t.Parallel()
 

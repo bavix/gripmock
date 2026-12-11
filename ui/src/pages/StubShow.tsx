@@ -40,8 +40,8 @@ export function StubShow() {
 
   const usage = useMemo(() => computeUsage(endpointHistory, stub), [endpointHistory, stub]);
 
-  if (isLoading) return <div style={{ padding: 24, color: 'var(--text-muted)' }}>Loading...</div>;
-  if (error || !stub) return <div style={{ padding: 24, color: 'var(--error)' }}>Stub not found.</div>;
+  if (isLoading) return <div className="stub-show-state" role="status">Loading stub…</div>;
+  if (error || !stub) return <div className="stub-show-state is-error" role="alert">Stub not found.</div>;
 
   const copyId = async () => {
     const ok = await copyText(stub.id);
@@ -55,15 +55,15 @@ export function StubShow() {
   const testHref = `/stubs/test?service=${encodeURIComponent(stub.service)}&method=${encodeURIComponent(stub.method)}&id=${encodeURIComponent(stub.id)}&payload=${encodeURIComponent(example.payload)}&headers=${encodeURIComponent(example.headers)}`;
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div className="page-enter stub-show-page">
       <StubToolbar stub={stub} isFile={isFile} navigate={navigate} testHref={testHref} inputExample={example.payload}
         onClone={() => { stashClone(stub); navigate('/stubs/create?clone=1'); }}
         onYaml={async () => { const ok = await copyText(toYaml(stub)); toast.show(ok ? 'YAML copied' : COPY_FAILED); }}
         onDelete={() => del.mutate()} />
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span className="badge" style={{ background: `${stream.color}1e`, color: stream.color }} title={stream.full}>{stream.label}</span>
-        <h1 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{stub.service}/{stub.method}</h1>
+      <div className="stub-show-heading">
+        <span className="badge" style={{ background: `color-mix(in srgb, ${stream.color} 12%, var(--bg-primary))`, color: stream.color }} title={stream.full}>{stream.label}</span>
+        <h1>{stub.service}/{stub.method}</h1>
         <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{stream.full}</span>
       </div>
 
@@ -81,9 +81,9 @@ function StubToolbar({ stub, isFile, navigate, testHref, inputExample, onClone, 
   onClone: () => void; onYaml: () => void; onDelete: () => void;
 }>) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+    <div className="stub-show-toolbar">
       <button onClick={() => navigate('/stubs')} className="btn btn-ghost" style={{ fontSize: 12 }}><ArrowLeft size={14} /> Back</button>
-      <div style={{ flex: 1 }} />
+      <div className="stub-show-toolbar-spacer" />
       {!isFile && <button onClick={() => navigate(`/stubs/${stub.id}/edit`)} className="btn"><Edit3 size={13} /> Edit</button>}
       <button onClick={onClone} className="btn"><Files size={13} /> Clone</button>
       <button onClick={onYaml} className="btn" title="Copy stub as YAML"><FileCode size={13} /> YAML</button>
@@ -133,7 +133,7 @@ function PeersPanel({ stub, allStubs, navigate }: Readonly<{ stub: Stub; allStub
   const shadows = allStubs ? shadowers(stub, allStubs) : [];
   if (peers.length === 0) return null;
   return (
-    <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-lg)', border: `1px solid ${shadows.length ? colors.warning + '55' : 'var(--border)'}`, background: shadows.length ? 'var(--warning-bg)' : 'var(--bg-secondary)' }}>
+    <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-lg)', border: shadows.length ? '1px solid color-mix(in srgb, var(--warning) 33%, var(--border))' : '1px solid var(--border)', background: shadows.length ? 'var(--warning-bg)' : 'var(--bg-secondary)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
         {shadows.length > 0 && <AlertTriangle size={14} style={{ color: colors.warning }} />}
         <span className="section-title" style={{ color: shadows.length ? colors.warning : 'var(--text-muted)' }}>
@@ -199,10 +199,10 @@ function ResponseSection({ stub, methodType }: Readonly<{ stub: Stub; methodType
     <SectionCard
       title={isError ? 'Error response' : out.template ? 'Response template' : resStream ? `Response stream · ${resMsgs.length} message${resMsgs.length === 1 ? '' : 's'}` : 'Response'}
       hint={out.template ? 'Rendered per request; what it prints is the response.' : resStream && !isError ? 'Server streams these messages back in order.' : undefined}
-      color={isError ? colors.error : '#06b6d4'}
+      color={isError ? colors.error : 'var(--accent-text)'}
     >
       {isError ? (
-        <div style={{ padding: '9px 12px', borderRadius: 'var(--radius)', border: `1px solid ${colors.error}55`, background: 'var(--error-bg)', fontSize: 13 }}>
+        <div style={{ padding: '9px 12px', borderRadius: 'var(--radius)', border: '1px solid color-mix(in srgb, var(--error) 33%, var(--border))', background: 'var(--error-bg)', fontSize: 13 }}>
           <strong style={{ color: colors.error }}>{grpcCodeName(out.code)} </strong>
           <span style={{ color: 'var(--text-muted)' }}>(code {out.code ?? 0})</span>
           {out.error && <div style={{ marginTop: 4, color: 'var(--text)', fontFamily: 'var(--mono)', fontSize: 12 }}>{out.error}</div>}
@@ -246,13 +246,13 @@ function Empty({ children }: { children: React.ReactNode }) {
 
 function SectionCard({ title, hint, color, children }: { title: string; hint?: string; color: string; children: React.ReactNode }) {
   return (
-    <div style={{ borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', background: 'var(--bg-secondary)', overflow: 'hidden' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '9px 14px', borderBottom: '1px solid var(--border)', borderLeft: `3px solid ${color}` }}>
-        <span style={{ fontSize: 13, fontWeight: 650 }}>{title}</span>
-        {hint && <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{hint}</span>}
+    <section className="stub-show-section" style={{ borderLeftColor: color }}>
+      <div className="stub-show-section-heading">
+        <h2>{title}</h2>
+        {hint && <p>{hint}</p>}
       </div>
       <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>{children}</div>
-    </div>
+    </section>
   );
 }
 
@@ -273,7 +273,7 @@ function MatcherRules({ entries }: { entries: { kind: string; value: unknown }[]
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       {entries.map((e, i) => (
         <div key={i}>
-          <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3, padding: '1px 6px', borderRadius: 4, background: `${MATCHER_COLORS[e.kind] || '#64748b'}1e`, color: MATCHER_COLORS[e.kind] || '#64748b' }}>{e.kind}</span>
+          <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3, padding: '1px 6px', borderRadius: 4, background: `color-mix(in srgb, ${MATCHER_COLORS[e.kind] || 'var(--text-muted)'} 12%, var(--bg-primary))`, color: MATCHER_COLORS[e.kind] || 'var(--text-muted)' }}>{e.kind}</span>
           <pre className="json-block" style={{ marginTop: 3 }}>{prettyJson(e.value) || JSON.stringify(e.value, null, 2)}</pre>
         </div>
       ))}

@@ -27,7 +27,7 @@ export function HistoryList() {
   const [statusTab, setStatusTab] = useState<'all' | 'ok' | 'err'>('all');
   // The Errors tab pulls an error-only feed from the server, so it covers ALL
   // errors, not just the ones in already-loaded pages.
-  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteHistory(100, 10_000, statusTab === 'err');
+  const { data, isLoading, error, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteHistory(100, 10_000, statusTab === 'err');
   const errorTotal = useHistoryErrorCount(10_000).data ?? 0;
   const purge = usePurgeHistory();
   const grpcAddr = useDashboard().data?.grpcAddr;
@@ -105,16 +105,19 @@ export function HistoryList() {
   ], [navigate, copyGrpcurl]);
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <h1>History <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 400 }}>({history.length < total ? `${history.length} of ${total}` : total}{errorTotal > 0 ? ` · ${errorTotal} errors` : ''})</span></h1>
+    <div className="page-enter history-page">
+      <header className="history-heading">
+        <h1>History <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 400 }}>({history.length < total ? `${history.length} of ${total}` : total}{errorTotal > 0 ? ` · ${errorTotal} errors` : ''})</span></h1>
+        <p className="page-description">Review recorded calls, inspect payloads, and replay useful requests.</p>
+      </header>
 
-      <div className="toolbar">
-        <div className="search" style={{ flex: '1 1 220px', minWidth: 160 }}>
+      <div className="toolbar history-toolbar">
+        <div className="search history-search">
           <Search size={13} />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search service, method, stub, error…" className="input" />
+          <input aria-label="Search call history" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search service, method, stub, error…" className="input" />
         </div>
 
-        <div className="tabs">
+        <div className="tabs history-tabs">
           <button style={tab(statusTab === 'all')} onClick={() => setStatusTab('all')}>All</button>
           <button style={tab(statusTab === 'ok')} onClick={() => setStatusTab('ok')}>OK</button>
           <button style={tab(statusTab === 'err')} onClick={() => setStatusTab('err')}>
@@ -123,7 +126,7 @@ export function HistoryList() {
         </div>
 
         {session && (
-          <div className="tabs" title="History is scoped to the active session on the server; these split its calls from global ones.">
+          <div className="tabs history-tabs" title="History is scoped to the active session on the server; these split its calls from global ones.">
             <button style={tab(sessionTab === 'all')} onClick={() => setSessionTab('all')}>All</button>
             <button style={tab(sessionTab === 'mine')} onClick={() => setSessionTab('mine')}><Fingerprint size={11} /> Mine</button>
             <button style={tab(sessionTab === 'global')} onClick={() => setSessionTab('global')}><Globe size={11} /> Global</button>
@@ -136,7 +139,8 @@ export function HistoryList() {
             if (confirm(`Delete recorded calls for ${scope}?`)) purge.mutate();
           }}
           disabled={purge.isPending || total === 0}
-          className="btn btn-sm"
+          className="btn btn-sm history-clear"
+          type="button"
           style={{ marginLeft: 'auto', color: total === 0 ? undefined : colors.error }}
           title={session ? 'Delete this session\'s recorded calls' : 'Delete every recorded call on the server'}
         >
@@ -144,12 +148,12 @@ export function HistoryList() {
         </button>
       </div>
       {session && (
-        <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+        <div className="history-scope-note" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
           Scoped to session <code style={{ color: 'var(--accent-text)' }}>{session.slice(0, 16)}</code> — the server returns only this session's calls plus global ones.
         </div>
       )}
 
-      <DataTable data={filtered} columns={columns} loading={isLoading}
+      <DataTable data={filtered} columns={columns} loading={isLoading} error={!data && error instanceof Error ? error.message : undefined}
         getRowId={(r) => `${r.timestamp}|${r.service}|${r.method}|${r.stubId ?? ''}|${r.code}`}
         emptyMessage="No calls recorded yet"
         renderExpanded={(r: CallRecord) => (
@@ -162,12 +166,12 @@ export function HistoryList() {
             </div>
 
             {!isCallOk(r) && r.error && (
-              <div style={{ padding: '7px 10px', borderRadius: 'var(--radius)', background: 'var(--error-bg)', border: `1px solid ${colors.error}40`, color: colors.error, fontSize: 12, fontFamily: 'var(--mono)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+              <div style={{ padding: '7px 10px', borderRadius: 'var(--radius)', background: 'var(--error-bg)', border: '1px solid color-mix(in srgb, var(--error) 25%, var(--border))', color: colors.error, fontSize: 12, fontFamily: 'var(--mono)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                 {r.error}
               </div>
             )}
 
-            <div style={{ display: 'flex', gap: 10 }}>
+            <div className="history-payloads">
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="section-title" style={{ marginBottom: 3 }}>Request {(r.requests?.length ?? 0) > 1 ? `(${r.requests!.length} msgs)` : ''}</div>
                 <pre className="json-block">{JSON.stringify(r.requests ?? {}, null, 2)}</pre>
@@ -185,7 +189,7 @@ export function HistoryList() {
               </div>
             )}
 
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div className="history-call-actions">
               <button onClick={() => inspectCall(r)} className="btn btn-sm"><Bug size={12} /> Inspect this call</button>
               {r.stubId && <button onClick={() => navigate(`/stubs/${r.stubId}`)} className="btn btn-sm"><ExternalLink size={12} /> Open stub</button>}
               <button onClick={() => { stashClone(stubFromCall(r)); navigate('/stubs/create?clone=1'); }} className="btn btn-sm"><Plus size={12} /> Create stub from call</button>

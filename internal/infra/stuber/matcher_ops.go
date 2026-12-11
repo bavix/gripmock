@@ -3,6 +3,8 @@ package stuber
 import (
 	"errors"
 	"path"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/bavix/gripmock/v3/internal/infra/deeply"
 )
@@ -70,12 +72,7 @@ func matchGlobValue(pattern, actual any) error {
 	actualStr, isStringActual := actual.(string)
 
 	if isStringPattern && isStringActual {
-		matched, err := path.Match(patternStr, actualStr)
-		if err != nil || !matched {
-			return errFail
-		}
-
-		return nil
+		return matchGlobString(patternStr, actualStr)
 	}
 
 	patternMap, isPatternMap := pattern.(map[string]any)
@@ -100,6 +97,58 @@ func matchGlobValue(pattern, actual any) error {
 	return errFail
 }
 
+func matchGlobString(pattern, value string) error {
+	if matched, handled := simpleGlobMatch(pattern, value); handled {
+		if matched {
+			return nil
+		}
+
+		return errFail
+	}
+
+	matched, err := path.Match(pattern, value)
+	if err == nil && matched {
+		return nil
+	}
+
+	return errFail
+}
+
+func simpleGlobMatch(pattern, value string) (bool, bool) {
+	if !utf8.ValidString(pattern) || !utf8.ValidString(value) {
+		return false, false
+	}
+
+	if !strings.ContainsAny(pattern, "*?[\\") {
+		return pattern == value, true
+	}
+
+	prefix, char, ok := globSingletonClassSuffix(pattern)
+	if !ok {
+		return false, false
+	}
+
+	return len(value) == len(prefix)+1 && strings.HasPrefix(value, prefix) && value[len(prefix)] == char, true
+}
+
+func globSingletonClassSuffix(pattern string) (string, byte, bool) {
+	classStart := len(pattern) - len("[x]")
+	if classStart < 0 || pattern[classStart] != '[' || pattern[len(pattern)-1] != ']' {
+		return "", 0, false
+	}
+
+	char := pattern[classStart+1]
+	if char >= utf8.RuneSelf || strings.ContainsRune("/!^]-", rune(char)) {
+		return "", 0, false
+	}
+
+	if strings.ContainsAny(pattern[:classStart], "*?[\\") {
+		return "", 0, false
+	}
+
+	return pattern[:classStart], char, true
+}
+
 // rankGlob calculates rank for glob pattern matching.
 func rankGlob(expected map[string]any, actual any) float64 {
 	if len(expected) == 0 {
@@ -114,12 +163,7 @@ func rankGlobValue(pattern, actual any) float64 {
 	actualStr, isStringActual := actual.(string)
 
 	if isStringPattern && isStringActual {
-		matched, err := path.Match(patternStr, actualStr)
-		if err == nil && matched {
-			return 1.0
-		}
-
-		return 0
+		return rankGlobString(patternStr, actualStr)
 	}
 
 	patternMap, isPatternMap := pattern.(map[string]any)
@@ -138,6 +182,23 @@ func rankGlobValue(pattern, actual any) float64 {
 		}
 
 		return rank
+	}
+
+	return 0
+}
+
+func rankGlobString(pattern, value string) float64 {
+	if matched, handled := simpleGlobMatch(pattern, value); handled {
+		if matched {
+			return 1.0
+		}
+
+		return 0
+	}
+
+	matched, err := path.Match(pattern, value)
+	if err == nil && matched {
+		return 1.0
 	}
 
 	return 0

@@ -66,7 +66,10 @@ func TestLargeBundleIsNotDecodedForWellKnownTypes(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, resolver.items, "embedded resolver must not hold decoded sets")
 	require.NotEmpty(t, resolver.index, "well-known types are resolved without the large bundle")
-	require.Len(t, resolver.index, 19, "only the protobuf bundle is decoded up front")
+
+	protobufFiles, err := protobufIndex()
+	require.NoError(t, err)
+	require.Len(t, resolver.index, len(protobufFiles), "only the protobuf bundle is decoded up front")
 }
 
 func TestUnknownImportIsNotFound(t *testing.T) {

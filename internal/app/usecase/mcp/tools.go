@@ -269,26 +269,7 @@ func schemaStubTool() map[string]any {
 }
 
 func stubsUpsertTool() map[string]any {
-	return map[string]any{
-		"name":        ToolStubsUpsert,
-		"description": "Create or update one or many stubs",
-		"inputSchema": map[string]any{
-			"type": "object",
-			"required": []string{
-				"stubs",
-			},
-			"properties": map[string]any{
-				"session": map[string]any{"type": "string"},
-				"stubs": map[string]any{
-					"description": "Stub object or array of stub objects",
-					"oneOf": []map[string]any{
-						{"type": "object", "additionalProperties": true},
-						{"type": "array", "items": map[string]any{"type": "object", "additionalProperties": true}},
-					},
-				},
-			},
-		},
-	}
+	return newTool(ToolStubsUpsert, "Create or update one or many stubs", stubsInputSchema())
 }
 
 func stubsListTool() map[string]any {
@@ -316,58 +297,36 @@ func stubSortProp() map[string]any {
 }
 
 func stubsValidateTool() map[string]any {
-	return map[string]any{
-		"name":        ToolStubsValidate,
-		"description": "Validate one or many stubs without persisting (dry-run); returns normalized stubs or a validation error",
-		"inputSchema": map[string]any{
-			"type": "object",
-			"required": []string{
-				"stubs",
-			},
-			"properties": map[string]any{
-				"session": map[string]any{"type": "string"},
-				"stubs": map[string]any{
-					"description": "Stub object or array of stub objects",
-					"oneOf": []map[string]any{
-						{"type": "object", "additionalProperties": true},
-						{"type": "array", "items": map[string]any{"type": "object", "additionalProperties": true}},
-					},
-				},
-			},
-		},
-	}
+	return newTool(
+		ToolStubsValidate,
+		"Validate one or many stubs without persisting (dry-run); returns normalized stubs or a validation error",
+		stubsInputSchema(),
+	)
 }
 
 func stubsGetTool() map[string]any {
-	return map[string]any{
-		"name":        ToolStubsGet,
-		"description": "Get a stub by ID",
-		"inputSchema": map[string]any{
-			"type": "object",
-			"required": []string{
-				"id",
-			},
-			"properties": map[string]any{
-				"id": map[string]any{"type": "string"},
-			},
-		},
-	}
+	return newTool(ToolStubsGet, "Get a stub by ID", stubIDInputSchema())
 }
 
 func stubsDeleteTool() map[string]any {
-	return map[string]any{
-		"name":        ToolStubsDelete,
-		"description": "Delete a stub by ID",
-		"inputSchema": map[string]any{
-			"type": "object",
-			"required": []string{
-				"id",
-			},
-			"properties": map[string]any{
-				"id": map[string]any{"type": "string"},
+	return newTool(ToolStubsDelete, "Delete a stub by ID", stubIDInputSchema())
+}
+
+func stubIDInputSchema() map[string]any {
+	return objectSchema(map[string]any{"id": stringProp()}, "id")
+}
+
+func stubsInputSchema() map[string]any {
+	return objectSchema(map[string]any{
+		"session": stringProp(),
+		"stubs": map[string]any{
+			"description": "Stub object or array of stub objects",
+			"oneOf": []map[string]any{
+				{"type": "object", "additionalProperties": true},
+				{"type": "array", "items": objectAnyProp()},
 			},
 		},
-	}
+	}, "stubs")
 }
 
 func stubsBatchDeleteTool() map[string]any {
@@ -391,57 +350,26 @@ func stubsPurgeTool() map[string]any {
 }
 
 func stubsSearchTool() map[string]any {
-	return map[string]any{
-		"name":        ToolStubsSearch,
-		"description": "Search a matching stub by request payload",
-		"inputSchema": map[string]any{
-			"type": "object",
-			"required": []string{
-				"service",
-				"method",
-				"payload",
-			},
-			"properties": map[string]any{
-				"service": map[string]any{"type": "string"},
-				"method":  map[string]any{"type": "string"},
-				"session": map[string]any{"type": "string"},
-				"headers": map[string]any{"type": "object", "additionalProperties": true},
-				"payload": map[string]any{"type": "object", "additionalProperties": true},
-				"input": map[string]any{
-					"type":  "array",
-					"items": map[string]any{"type": "object", "additionalProperties": true},
-				},
-			},
-		},
-	}
+	return newTool(ToolStubsSearch, "Search a matching stub by request payload", stubCallInputSchema())
 }
 
 func mockCallTool() map[string]any {
-	return map[string]any{
-		"name": ToolMockCall,
-		"description": "Execute a mock call: match a stub for service/method/payload, render its templated response as the gRPC data " +
-			"plane would, apply its effects, record it to history, and return the response with its status code. Protobuf " +
-			"shape validation is not applied (use the gateway endpoint for a fully faithful call).",
-		"inputSchema": map[string]any{
-			"type": "object",
-			"required": []string{
-				"service",
-				"method",
-				"payload",
-			},
-			"properties": map[string]any{
-				"service": map[string]any{"type": "string"},
-				"method":  map[string]any{"type": "string"},
-				"session": map[string]any{"type": "string"},
-				"headers": map[string]any{"type": "object", "additionalProperties": true},
-				"payload": map[string]any{"type": "object", "additionalProperties": true},
-				"input": map[string]any{
-					"type":  "array",
-					"items": map[string]any{"type": "object", "additionalProperties": true},
-				},
-			},
-		},
-	}
+	description := "Execute a mock call: match a stub for service/method/payload, render its templated response as the gRPC data " +
+		"plane would, apply its effects, record it to history, and return the response with its status code. Protobuf " +
+		"shape validation is not applied (use the gateway endpoint for a fully faithful call)."
+
+	return newTool(ToolMockCall, description, stubCallInputSchema())
+}
+
+func stubCallInputSchema() map[string]any {
+	return objectSchema(map[string]any{
+		"service": stringProp(),
+		"method":  stringProp(),
+		"session": stringProp(),
+		"headers": objectAnyProp(),
+		"payload": objectAnyProp(),
+		"input":   objectArrayAnyProp(),
+	}, "service", "method", "payload")
 }
 
 func stubsInspectTool() map[string]any {

@@ -37,9 +37,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div role="status" aria-live="polite" aria-atomic="true" style={{ position: 'fixed', bottom: 48, left: '50%', transform: 'translateX(-50%)', zIndex: 300, display: 'flex', flexDirection: 'column', gap: 6, pointerEvents: 'none' }}>
         {toasts.map((t) => (
           <div key={t.id} style={{
-            pointerEvents: 'auto', padding: '8px 14px', borderRadius: 6,
-            background: 'var(--bg-primary)', border: '1px solid var(--border)',
-            boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+            pointerEvents: 'auto', padding: '8px 14px', borderRadius: 'var(--radius-lg)',
+            background: 'var(--bg-elevated)', border: '1px solid var(--border)',
+            boxShadow: 'var(--shadow-lg)',
             display: 'flex', alignItems: 'center', gap: 10,
             fontSize: 12, color: 'var(--text-primary)',
             animation: 'slideUp 0.2s ease',
@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <span>{t.message}</span>
             {t.action && (
               <button type="button" onClick={() => { t.action?.onClick?.(); dismiss(t.id); }}
-                style={{ padding: '3px 8px', fontSize: 11, borderRadius: 4, border: '1px solid var(--accent)', background: 'transparent', color: colors.accent, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                className="btn btn-ghost btn-sm">
                 {t.action.label}
               </button>
             )}
@@ -60,5 +60,3 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     </Ctx.Provider>
   );
 }
-
-const colors = { accent: 'var(--accent)' } as const;

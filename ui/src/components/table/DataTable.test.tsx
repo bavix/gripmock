@@ -35,6 +35,28 @@ describe('DataTable manual pagination', () => {
   });
 });
 
+describe('DataTable states', () => {
+  it('shows loading and empty states', () => {
+    const { rerender } = render(<DataTable data={[]} columns={columns} loading emptyMessage="No services found" />);
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+
+    rerender(<DataTable data={[]} columns={columns} emptyMessage="No services found" />);
+    expect(screen.getByText('No services found')).toBeInTheDocument();
+  });
+
+  it('shows a query error instead of the empty result message', () => {
+    render(<DataTable data={[]} columns={columns} error="Unable to load services" emptyMessage="No services found" />);
+
+    expect(screen.getByText('Unable to load services')).toBeInTheDocument();
+    expect(screen.queryByText('No services found')).not.toBeInTheDocument();
+  });
+});
+
+it('keeps default table rows compact', () => {
+  render(<DataTable data={rows(1)} columns={columns} />);
+  expect(screen.getByRole('cell', { name: 'row-0' })).toHaveStyle({ height: '40px' });
+});
+
 describe('DataTable expansion', () => {
   const renderExpanded = (r: Row) => <div>expanded-{r.name}</div>;
 

@@ -8,14 +8,13 @@ import (
 // reflection client and the proxy routes reach an upstream the same way.
 func UpstreamFromSource(source *protosetdom.Source) Upstream {
 	return Upstream{
-		Address:            source.ReflectAddress,
-		Timeout:            source.ReflectTimeout,
-		TLS:                source.ReflectTLS,
-		ServerName:         source.ReflectServerName,
-		InsecureSkipVerify: source.ReflectInsecure,
-		ClientCertFile:     source.ReflectClientCert,
-		ClientKeyFile:      source.ReflectClientKey,
-		CAFile:             source.ReflectCAFile,
-		Bearer:             source.ReflectBearer,
+		Address:        source.ReflectAddress,
+		Timeout:        source.ReflectTimeout,
+		TLS:            source.ReflectTLS,
+		ServerName:     source.ReflectServerName,
+		ClientCertFile: source.ReflectClientCert,
+		ClientKeyFile:  source.ReflectClientKey,
+		CAFile:         source.ReflectCAFile,
+		Bearer:         source.ReflectBearer,
 	}
 }

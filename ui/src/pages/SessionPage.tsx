@@ -36,11 +36,14 @@ export function SessionPage() {
   const copy = async (s: string) => { toast.show(await copyText(s) ? 'Copied session ID' : COPY_FAILED); };
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 720 }}>
-      <h1>Session Scope</h1>
+    <div className="page-enter session-page">
+      <header className="session-heading">
+        <h1>Session Scope</h1>
+        <p className="page-description">Switch request scope and manage recent or server-seen sessions.</p>
+      </header>
 
       {/* What a session affects */}
-      <div style={{ display: 'flex', gap: 8, padding: '10px 14px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', background: 'var(--bg-secondary)', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+      <div className="session-scope-note">
         <ShieldCheck size={16} style={{ color: colors.accent, flexShrink: 0, marginTop: 1 }} />
         <span>
           The active session sends an <code>X-Gripmock-Session</code> header on every UI request. What you
@@ -52,48 +55,51 @@ export function SessionPage() {
       </div>
 
       {/* Active scope */}
-      <div className="card">
+      <div className="card session-active-card">
         <div className="card-header">Active scope</div>
-        <div className="card-body" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          {session
-            ? <><Fingerprint size={16} style={{ color: colors.accent }} /><code style={{ color: 'var(--accent-text)', fontSize: 13 }}>{session}</code>
-                <button className="icon-btn" style={{ width: 26, height: 26 }} onClick={() => void copy(session)} title="Copy"><Copy size={13} /></button></>
-            : <><Globe size={16} style={{ color: colors.success }} /><span style={{ color: colors.success, fontWeight: 600 }}>Global (no session)</span></>}
-          <div style={{ flex: 1 }} />
-          {session && <button className="btn btn-sm" onClick={() => setSession(null)}><Globe size={13} /> Use Global</button>}
-          <button className="btn btn-sm btn-primary" onClick={newSession}><Plus size={13} /> New session</button>
+        <div className="card-body session-active-body">
+          <div className="session-active-identity">
+            {session
+              ? <><Fingerprint size={16} style={{ color: colors.accent }} /><code className="session-active-id" style={{ color: 'var(--accent-text)', fontSize: 13 }}>{session}</code>
+                  <button type="button" className="icon-btn session-copy-active" onClick={() => void copy(session)} aria-label="Copy active session ID" title="Copy active session ID"><Copy size={13} /></button></>
+              : <><Globe size={16} style={{ color: colors.success }} /><span style={{ color: colors.success, fontWeight: 600 }}>Global (no session)</span></>}
+          </div>
+          <div className="session-active-spacer" />
+          <div className="session-active-actions">
+            {session && <button type="button" className="btn btn-sm session-action" onClick={() => setSession(null)}><Globe size={13} /> Use Global</button>}
+            <button type="button" className="btn btn-sm btn-primary session-action" onClick={newSession}><Plus size={13} /> New session</button>
+          </div>
         </div>
         {session && (
-          <div style={{ display: 'flex', gap: 6, padding: '0 14px 12px', flexWrap: 'wrap' }}>
-            <button className="btn btn-ghost btn-sm" onClick={() => navigate('/history')}><History size={12} /> History in this scope</button>
-            <button className="btn btn-ghost btn-sm" onClick={() => navigate('/stubs')}><ListOrdered size={12} /> Stubs in this scope</button>
+          <div className="session-scoped-links">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/history')}><History size={12} /> History in this scope</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/stubs')}><ListOrdered size={12} /> Stubs in this scope</button>
           </div>
         )}
       </div>
 
       {/* Known sessions */}
-      <div className="card">
-        <div className="card-header">Known sessions ({all.length})</div>
-        <div style={{ padding: all.length === 0 ? 0 : 10 }}>
+      <div className="card session-known-card">
+        <div className="card-header session-known-heading"><span>Known sessions</span><span className="badge">{all.length}</span></div>
+        <div className="session-known-body" data-empty={all.length === 0}>
           {all.length === 0
-            ? <div className="empty" style={{ padding: 26 }}>
+            ? <div className="empty session-empty">
                 <Globe size={24} />
                 <span>No sessions yet. Create one above, or they appear when gRPC calls carry an <code>X-Gripmock-Session</code> header.</span>
               </div>
-            : <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            : <div className="session-list">
                 {all.map((s) => {
                   const active = session === s;
                   return (
-                    <span key={s} className="hover-row" style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 6px 5px 10px', borderRadius: 999,
-                      border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`, background: active ? 'var(--accent-bg)' : 'var(--bg)',
-                    }}>
-                      <button onClick={() => activate(s)} title="Activate" style={{ border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'var(--mono)', fontSize: 12, color: active ? 'var(--accent-text)' : 'var(--text)', padding: 0 }}>{s}</button>
+                    <span key={s} className="hover-row session-pill" data-active={active}>
+                      <button type="button" onClick={() => activate(s)} title="Activate" aria-pressed={active} className="session-activate">{s}</button>
+                      {active && <span className="badge session-current-badge">Active</span>}
                       {stubCount[s] > 0 && <span className="badge" style={{ background: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }} title="session-scoped stubs">{stubCount[s]}</span>}
-                      <button className="icon-btn" style={{ width: 20, height: 20 }} onClick={() => void copy(s)} title="Copy"><Copy size={11} /></button>
+                      <button type="button" className="icon-btn session-icon-action" onClick={() => void copy(s)} aria-label={`Copy session ID ${s}`} title="Copy"><Copy size={12} /></button>
                       <button
-                        className="icon-btn"
-                        style={{ width: 20, height: 20, color: colors.error }}
+                        type="button"
+                        className="icon-btn session-icon-action"
+                        style={{ color: colors.error }}
                         disabled={purge.isPending}
                         onClick={() => {
                           if (!confirm(`Delete every stub and recorded call of session ${s}?`)) return;
@@ -102,6 +108,7 @@ export function SessionPage() {
                             onError: (e) => toast.show(`Could not clear ${s}: ${(e as Error).message}`),
                           });
                         }}
+                        aria-label={`Delete stubs and calls for session ${s}`}
                         title="Delete this session's stubs and calls"
                       ><Trash2 size={11} /></button>
                     </span>

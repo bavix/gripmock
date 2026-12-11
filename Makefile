@@ -3,7 +3,7 @@ OPENAPI=api/api.yaml
 .PHONY: *
 
 version=latest
-GOLANGCI_LINT=go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+GOLANGCI_LINT=go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
 
 build:
 	docker buildx build --load -t bavix/gripmock:${version} .
@@ -36,6 +36,9 @@ semgrep:
 
 bench-run:
 	cd bench && ./run.sh
+
+bench-image:
+	cd bench && ./build-image.sh
 
 bench-chart:
 	cd bench && go run .

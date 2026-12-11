@@ -1,0 +1,31 @@
+--- META ---
+name: Mixed workload -- create order
+tags: [bench, mixed]
+
+--- BENCH ---
+latency_percentiles: p50,p75,p90,p95,p99,p99.9
+
+--- ENDPOINT ---
+helloworld.EcommerceService/CreateOrder
+
+--- PROTO ---
+files: ../../proto/service.proto
+import_paths: ../../proto
+
+--- REQUEST ---
+{
+  "user_id": "user-000000",
+  "payment_method": "card",
+  "items": [
+    {
+      "product_id": "product-000000",
+      "quantity": 2
+    }
+  ]
+}
+
+--- RESPONSE ---
+{
+  "order_id": "bench-order",
+  "status": "accepted"
+}

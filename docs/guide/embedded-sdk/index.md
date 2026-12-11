@@ -1,7 +1,7 @@
 # GripMock Embedded SDK <VersionTag version="v3.7.0" />
 
 ::: info
-**Minimum Requirements**: Go 1.26 or later
+**Minimum Requirements**: Go 1.27 or later
 :::
 
 > **Version history:** Embedded SDK introduced in <VersionTag version="v3.7.0" />. Current API since <VersionTag version="v3.16.0" />; the legacy `sdk.Run` / `mock.Stub` / `mock.Verify` API was **removed in v3.20.0**. See the [Upgrade Guide](./upgrade.md).

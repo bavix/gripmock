@@ -138,7 +138,7 @@ export function ImportStubs({ onDone }: Readonly<{ onDone: () => void }>) {
                   <FileJson size={13} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                   <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{stub.service || '?'}/{stub.method || '?'}</span>
                   {matcherTypes(stub).map((t) => <span key={t} className="badge" style={{ background: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>{t}</span>)}
-                  <span className="badge" style={{ background: `${out.color}1e`, color: out.color }}>{out.label}</span>
+                  <span className="badge" style={{ background: `color-mix(in srgb, ${out.color} 12%, var(--bg-primary))`, color: out.color }}>{out.label}</span>
                   <span style={{ flex: 1, fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'right' }}>{compactPreview(stub.input, 36)}</span>
                 </div>
               );

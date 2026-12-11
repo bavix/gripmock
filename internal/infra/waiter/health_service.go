@@ -47,6 +47,9 @@ func (s *Service) Ping(ctx context.Context, service string) (ServingStatus, erro
 
 func (s *Service) WaitForReady(ctx context.Context, timeout, interval time.Duration, service string) error {
 	deadline := time.Now().Add(timeout)
+	waitCtx, cancel := context.WithDeadline(ctx, deadline)
+
+	defer cancel()
 
 	// time.NewTicker panics on a non-positive interval; a caller-supplied 0/negative
 	// ping interval falls back to a tight-but-safe poll instead of crashing.
@@ -60,8 +63,9 @@ func (s *Service) WaitForReady(ctx context.Context, timeout, interval time.Durat
 	started := time.Now()
 	lastCause := "no ping response yet"
 
+wait:
 	for time.Now().Before(deadline) {
-		code, err := s.Ping(ctx, service)
+		code, err := s.Ping(waitCtx, service)
 
 		switch {
 		case err != nil:
@@ -75,6 +79,13 @@ func (s *Service) WaitForReady(ctx context.Context, timeout, interval time.Durat
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
+		case <-waitCtx.Done():
+			err = ctx.Err()
+			if err != nil {
+				return err
+			}
+
+			break wait
 		case <-ticker.C:
 		}
 	}

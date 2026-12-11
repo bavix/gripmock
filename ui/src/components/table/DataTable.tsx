@@ -10,15 +10,16 @@ type Density = 'compact' | 'normal' | 'comfortable';
 type Sorted = false | SortDirection;
 
 const DENSITY_STYLES: Record<Density, CSSProperties> = {
-  compact: { height: 32, fontSize: 12, padding: '0 8px' },
-  normal: { height: 40, fontSize: 13, padding: '0 10px' },
-  comfortable: { height: 48, fontSize: 13, padding: '0 12px' },
+  compact: { height: 36, fontSize: 12.5, padding: '0 10px' },
+  normal: { height: 40, fontSize: 14, padding: '0 12px' },
+  comfortable: { height: 48, fontSize: 14, padding: '0 14px' },
 };
 
 interface DataTableProps<T extends RowData> {
   data: T[];
   columns: Column<T>[];
   loading?: boolean;
+  error?: string;
   emptyMessage?: string;
   getRowId?: (row: T) => string;
   renderExpanded?: (row: T) => ReactNode;
@@ -63,8 +64,8 @@ function TableHead<T extends RowData>({ table }: Readonly<{ table: TableOf<T> }>
               <th key={h.id} onClick={h.column.getToggleSortingHandler()}
                 aria-sort={ariaSortValue(canSort, sorted)}
                 style={{
-                  textAlign: 'left', padding: '8px 10px', fontWeight: 600, fontSize: 11,
-                  textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted)',
+                  textAlign: 'left', padding: '10px 12px', fontWeight: 600, fontSize: 12,
+                  color: 'var(--text-secondary)',
                   borderBottom: '1px solid var(--border)', cursor: canSort ? 'pointer' : 'default',
                   whiteSpace: 'nowrap', position: 'sticky', top: 0, background: 'var(--bg-secondary)', zIndex: 1, width: h.getSize(),
                 }}>
@@ -123,6 +124,7 @@ function TableRow<T extends RowData>({ row, density, canExpand, expandedId, setE
 
 interface BodyProps<T extends RowData> {
   loading?: boolean;
+  error?: string;
   rows: RowOf<T>[];
   colCount: number;
   emptyMessage: string;
@@ -141,8 +143,9 @@ function messageRow(colCount: number, message: ReactNode) {
   );
 }
 
-function DataTableBody<T extends RowData>({ loading, rows, colCount, emptyMessage, density, canExpand, expandedId, setExpandedId, renderExpanded }: Readonly<BodyProps<T>>) {
+function DataTableBody<T extends RowData>({ loading, error, rows, colCount, emptyMessage, density, canExpand, expandedId, setExpandedId, renderExpanded }: Readonly<BodyProps<T>>) {
   if (loading) return messageRow(colCount, 'Loading...');
+  if (error) return messageRow(colCount, <span role="alert" style={{ color: 'var(--error)' }}>{error}</span>);
   if (rows.length === 0) return messageRow(colCount, emptyMessage);
   return (
     <tbody>
@@ -156,7 +159,7 @@ function DataTableBody<T extends RowData>({ loading, rows, colCount, emptyMessag
 }
 
 export function DataTable<T extends RowData = any>({
-  data, columns, loading, emptyMessage = 'No data', getRowId, renderExpanded,
+  data, columns, loading, error, emptyMessage = 'No data', getRowId, renderExpanded,
   manualPagination, rowCount, pageIndex = 0, pageSize = 50, onPageChange,
 }: Readonly<DataTableProps<T>>) {
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -216,9 +219,9 @@ export function DataTable<T extends RowData = any>({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
           <TableHead table={table} />
-          <DataTableBody loading={loading} rows={rows} colCount={allCols.length}
+          <DataTableBody loading={loading} error={error} rows={rows} colCount={allCols.length}
             emptyMessage={emptyMessage} density={density} canExpand={!!renderExpanded}
             expandedId={expandedId} setExpandedId={setExpandedId}
             renderExpanded={renderExpanded} />
@@ -226,7 +229,7 @@ export function DataTable<T extends RowData = any>({
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0' }}>
-        <button type="button" onClick={handleDensity} style={{ fontSize: 11, padding: '4px 8px', borderRadius: 4, border: '1px solid var(--border)', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+        <button type="button" onClick={handleDensity} className="btn btn-sm">
           {density}
         </button>
         {table.getPageCount() > 1 && (
@@ -244,7 +247,7 @@ export function DataTable<T extends RowData = any>({
 }
 
 const pageBtn: CSSProperties = {
-  padding: '2px 8px', fontSize: 12, borderRadius: 4,
+  minWidth: 36, minHeight: 36, padding: '4px 8px', fontSize: 13, borderRadius: 'var(--radius)',
   border: '1px solid var(--border)', background: 'var(--bg-secondary)',
   color: 'var(--text-secondary)', cursor: 'pointer',
 };

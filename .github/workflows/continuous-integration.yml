@@ -10,21 +10,25 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GRPCTESTIFY_VERSION: "1.10.3"
+  GRPCTESTIFY_VERSION: "1.11.14"
   GO_VERSION: "1.26"
 
 jobs:
   unit-tests:
     name: "Unit Tests"
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        go-version: [ "1.26", "1.27" ]
     env:
-      GOCOVERDIR: /tmp/cover-unit
+      GOCOVERDIR: /tmp/cover-unit-${{ matrix.go-version }}
     steps:
       - uses: actions/checkout@v7
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version: ${{ env.GO_VERSION }}
+          go-version: ${{ matrix.go-version }}
           cache: true
 
       - name: Run unit tests with coverage
@@ -36,14 +40,14 @@ jobs:
       - name: Upload unit coverage
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-unit
-          path: /tmp/cover-unit
+          name: coverage-unit-job-${{ strategy.job-index }}
+          path: /tmp/cover-unit-${{ matrix.go-version }}
 
   unit-tests-matrix:
-    name: "Unit Tests (${{ matrix.os }})"
+    name: "Unit Tests"
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os:
           - macos-latest
@@ -64,10 +68,10 @@ jobs:
         run: go test ./...
 
   bsr-e2e-tests:
-    name: "BSR E2E (${{ matrix.project }})"
+    name: "BSR E2E"
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - project: eliza
@@ -94,10 +98,10 @@ jobs:
           make down
 
   binary-smoke-tests:
-    name: "Binary Smoke (${{ matrix.platform }})"
+    name: "Binary Smoke"
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - os: ubuntu-latest
@@ -162,7 +166,10 @@ jobs:
           $proc = Start-Process -FilePath $bin -ArgumentList "--stub=examples", "examples" -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
 
           try {
-            & $bin check --timeout=60s --silent
+            & $bin check --timeout=60s
+            if ($LASTEXITCODE -ne 0) {
+              throw "GripMock readiness check exited with code $LASTEXITCODE"
+            }
           }
           catch {
             Write-Host "Smoke check failed on ports grpc=$($env:GRPC_PORT) http=$($env:HTTP_PORT)"
@@ -205,7 +212,7 @@ jobs:
         uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
-          version: "~> 2.19.0"
+          version: v2.20.5
           install-only: true
 
       - name: Validate GoReleaser config
@@ -255,17 +262,17 @@ jobs:
         uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
-          version: "~> 2.19.0"
+          version: v2.20.5
           install-only: true
 
       - name: Build cgo snapshot with GoReleaser
         run: goreleaser build --snapshot --clean --id gripmock
 
   e2e-tests:
-    name: "E2E Tests (${{ matrix.platform }})"
+    name: "E2E Tests"
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - os: ubuntu-latest
@@ -335,22 +342,26 @@ jobs:
             New-Item -ItemType Directory -Path "/tmp/cover-e2e" -Force | Out-Null
             New-Item -ItemType Directory -Path "/tmp/cover-check" -Force | Out-Null
             $env:GOCOVERDIR = "/tmp/cover-e2e"
-            $proc = Start-Process -FilePath $bin -ArgumentList "--stub=examples", "examples" -PassThru
+            $proc = Start-Process -FilePath $bin -ArgumentList "--stub=examples", "examples" -NoNewWindow -PassThru
             Remove-Item Env:GOCOVERDIR
           }
           else {
             go build -o $bin .
-            $proc = Start-Process -FilePath $bin -ArgumentList "--stub=examples", "examples" -PassThru
+            $proc = Start-Process -FilePath $bin -ArgumentList "--stub=examples", "examples" -NoNewWindow -PassThru
           }
 
           try {
             if ($env:COLLECT_COVERAGE -eq "true") {
               $env:GOCOVERDIR = "/tmp/cover-check"
-              & $bin check --timeout=60s --silent
-              Remove-Item Env:GOCOVERDIR
             }
-            else {
-              & $bin check --timeout=60s --silent
+
+            & $bin check --timeout=60s
+            if ($LASTEXITCODE -ne 0) {
+              throw "GripMock readiness check exited with code $LASTEXITCODE"
+            }
+
+            if ($env:COLLECT_COVERAGE -eq "true") {
+              Remove-Item Env:GOCOVERDIR
             }
 
             grpctestify examples\
@@ -376,10 +387,10 @@ jobs:
           path: /tmp/cover-check
 
   plugin-tests:
-    name: "Plugin Tests (${{ matrix.platform }})"
+    name: "Plugin Tests"
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - os: ubuntu-latest
@@ -445,10 +456,10 @@ jobs:
           grpctestify third_party/plugins/
 
   e2e-tls-tests:
-    name: "E2E TLS (${{ matrix.tls_mode }})"
+    name: "E2E TLS"
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - tls_mode: tls12
@@ -585,7 +596,7 @@ jobs:
       - name: Download unit coverage
         uses: actions/download-artifact@v8
         with:
-          name: coverage-unit
+          pattern: coverage-unit-job-*
           path: /tmp/cover-unit
 
       - name: Download e2e coverage
@@ -601,10 +612,12 @@ jobs:
           path: /tmp/cover-check
 
       - name: Merge all coverage data
+        shell: bash
         run: |
           mkdir -p /tmp/cover-all
+          printf -v unit_dirs '%s,' /tmp/cover-unit/coverage-unit-job-*/
           go tool covdata merge \
-            -i=/tmp/cover-unit,/tmp/cover-e2e,/tmp/cover-check \
+            -i="${unit_dirs}/tmp/cover-e2e,/tmp/cover-check" \
             -o=/tmp/cover-all
 
       - name: Generate coverage report

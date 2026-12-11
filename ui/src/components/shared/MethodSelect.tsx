@@ -12,7 +12,7 @@ interface MethodSelectProps {
 
 export function MethodSelect({ service, method, onServiceChange, onMethodChange }: Readonly<MethodSelectProps>) {
   const listboxId = useId();
-  const { data: allServices } = useServices();
+  const { data: allServices, error: servicesError, isLoading: servicesLoading } = useServices();
   const { data: serviceMethods, isFetching: methodsLoading } = useServiceMethods(service || null);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -84,7 +84,7 @@ export function MethodSelect({ service, method, onServiceChange, onMethodChange 
         className="input"
         style={{
           display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
-          padding: '8px 12px', fontSize: 13,
+          padding: '8px 12px', fontSize: 13, minHeight: 40,
           fontFamily: displayLabel ? 'ui-monospace, monospace' : undefined,
           color: displayLabel ? 'var(--text)' : 'var(--text-muted)',
         }}>
@@ -98,8 +98,8 @@ export function MethodSelect({ service, method, onServiceChange, onMethodChange 
         <div style={{
           position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 200,
           marginTop: 2, maxHeight: 400, overflow: 'auto',
-          border: '1px solid var(--border)', borderRadius: 6,
-          background: 'var(--bg)', boxShadow: '0 6px 20px rgba(0,0,0,0.25)',
+          border: '1px solid var(--border)', borderRadius: 'var(--radius)',
+          background: 'var(--bg-elevated)', boxShadow: 'var(--shadow-lg)',
         }}>
           <div style={{
             position: 'sticky', top: 0, zIndex: 1,
@@ -108,18 +108,23 @@ export function MethodSelect({ service, method, onServiceChange, onMethodChange 
           }}>
             <div style={{
               display: 'flex', alignItems: 'center', gap: 4,
-              borderRadius: 4, padding: '4px 8px',
+              borderRadius: 'var(--radius-sm)', padding: '4px 8px',
               border: '1px solid var(--border)',
             }}>
               <Search size={12} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
               <input ref={inputRef} value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={onKey}
                 placeholder="Filter… (↑↓ to navigate, ↵ to select)"
-                style={{ border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 12, width: '100%' }} />
+                style={{ border: 'none', background: 'none', color: 'var(--text)', fontSize: 12, width: '100%' }} />
             </div>
           </div>
 
           <div ref={listRef} id={listboxId} role="listbox" aria-label="Methods">
-            {!allServices && (
+            {servicesError && (
+              <div role="alert" style={{ padding: 16, textAlign: 'center', fontSize: 12, color: 'var(--error)' }}>
+                {servicesError instanceof Error ? servicesError.message : 'Unable to load services.'}
+              </div>
+            )}
+            {!servicesError && servicesLoading && !allServices && (
               <div style={{ padding: 16, textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                 <Loader2 size={12} className="animate-spin" /> Loading...
               </div>
@@ -178,5 +183,5 @@ export function MethodSelect({ service, method, onServiceChange, onMethodChange 
 
 function StreamBadge({ type }: Readonly<{ type: string }>) {
   const { label, full, color } = streamKind(type);
-  return <span title={full} style={{ fontSize: 11, padding: '1px 5px', borderRadius: 3, fontWeight: 700, background: `${color}18`, color }}>{label}</span>;
+  return <span title={full} style={{ fontSize: 11, padding: '1px 5px', borderRadius: 3, fontWeight: 700, background: `color-mix(in srgb, ${color} 12%, var(--bg-primary))`, color }}>{label}</span>;
 }

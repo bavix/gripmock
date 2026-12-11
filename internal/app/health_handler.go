@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/cockroachdb/errors"
-	"github.com/rs/zerolog"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/health"
@@ -216,19 +215,7 @@ func (s *mockableHealthServer) proxyCheck(
 	resp, err := healthgrpc.NewHealthClient(route.Conn).Check(proxyCtx, req, grpc.Header(&header), grpc.Trailer(&trailer))
 	elapsed := time.Since(startTime)
 
-	if len(header) > 0 {
-		err := grpc.SetHeader(ctx, header)
-		if err != nil {
-			zerolog.Ctx(ctx).Warn().Err(err).Msg("failed to set header metadata")
-		}
-	}
-
-	if len(trailer) > 0 {
-		err := grpc.SetTrailer(ctx, trailer)
-		if err != nil {
-			zerolog.Ctx(ctx).Warn().Err(err).Msg("failed to set trailer metadata")
-		}
-	}
+	setContextMetadata(ctx, header, trailer)
 
 	s.captureProxyHealthStub(
 		ctx, req, healthMethodCheck, proxycapture.MessageToMap(resp),
