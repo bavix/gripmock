@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.24.1 - 2026-12-11
+
+### What's Changed
+
+* bump bavix/.github 0.6.0 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/1082
+
+**Full Changelog**: https://github.com/bavix/gripmock/compare/v3.24.0...v3.24.1
+
 ## v3.23.8 - 2026-11-01
 
 ### What's Changed
@@ -12,21 +20,21 @@
 
 ### What's Changed
 
-* chore(deps): bump sourcemeta/jsonschema from 17.3.0 to 17.3.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1023
+* chore(deps): bump sourcemeta/jsonschema from 17.3.0 to 17.3.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1023
 * Docker extended by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/1024
 * checkout by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/1036
 * ui bump all by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/1037
-* chore(deps): bump sourcemeta/jsonschema from 17.3.1 to 17.3.2 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1025
-* chore(deps): bump js-yaml from 5.4.3 to 5.5.0 in /ui by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1026
-* chore(deps-dev): bump [@typescript-eslint](https://github.com/typescript-eslint)/parser from 8.71.1 to 8.72.1 in /ui by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1027
-* chore(deps): bump react-dom from 19.3.0 to 19.3.1 in /ui by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1028
-* chore(deps-dev): bump jsdom from 30.1.2 to 30.1.3 in /ui by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1030
-* chore(deps-dev): bump [@typescript-eslint](https://github.com/typescript-eslint)/eslint-plugin from 8.71.1 to 8.72.1 in /ui by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1031
-* chore(deps): bump react from 19.3.0 to 19.3.1 in /ui by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1032
-* chore(deps): bump zustand from 5.0.15 to 5.0.16 in /ui by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1033
-* chore(deps-dev): bump [@testing-library](https://github.com/testing-library)/user-event from 14.6.7 to 14.6.8 in /ui by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1034
-* chore(deps): bump lucide-react from 1.53.0 to 1.63.0 in /ui by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1035
-* chore(deps-dev): bump eslint from 10.12.0 to 10.13.0 in /ui by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1029
+* chore(deps): bump sourcemeta/jsonschema from 17.3.1 to 17.3.2 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1025
+* chore(deps): bump js-yaml from 5.4.3 to 5.5.0 in /ui by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1026
+* chore(deps-dev): bump [@typescript-eslint](https://github.com/typescript-eslint)/parser from 8.71.1 to 8.72.1 in /ui by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1027
+* chore(deps): bump react-dom from 19.3.0 to 19.3.1 in /ui by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1028
+* chore(deps-dev): bump jsdom from 30.1.2 to 30.1.3 in /ui by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1030
+* chore(deps-dev): bump [@typescript-eslint](https://github.com/typescript-eslint)/eslint-plugin from 8.71.1 to 8.72.1 in /ui by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1031
+* chore(deps): bump react from 19.3.0 to 19.3.1 in /ui by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1032
+* chore(deps): bump zustand from 5.0.15 to 5.0.16 in /ui by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1033
+* chore(deps-dev): bump [@testing-library](https://github.com/testing-library)/user-event from 14.6.7 to 14.6.8 in /ui by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1034
+* chore(deps): bump lucide-react from 1.53.0 to 1.63.0 in /ui by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1035
+* chore(deps-dev): bump eslint from 10.12.0 to 10.13.0 in /ui by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1029
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.23.6...v3.23.7
 
@@ -34,8 +42,8 @@
 
 ### What's Changed
 
-* chore(deps): bump undici from 8.11.2 to 8.12.3 in /ui in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1018
-* chore(deps): bump vitepress from 2.0.0-alpha.20 to 2.0.0-alpha.21 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1019
+* chore(deps): bump undici from 8.11.2 to 8.12.3 in /ui in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1018
+* chore(deps): bump vitepress from 2.0.0-alpha.20 to 2.0.0-alpha.21 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1019
 * fix: add gzip image support for legacy Docker by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/1022 (Thank you [@korrawit](https://github.com/korrawit))
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.23.5...v3.23.6
@@ -44,10 +52,10 @@
 
 ### What's Changed
 
-* chore(deps): bump sourcemeta/jsonschema from 17.2.0 to 17.2.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1011
-* chore(deps): bump github.com/klauspost/compress from 1.20.1 to 1.20.3 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1012
+* chore(deps): bump sourcemeta/jsonschema from 17.2.0 to 17.2.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1011
+* chore(deps): bump github.com/klauspost/compress from 1.20.1 to 1.20.3 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1012
 * bump all by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/1016
-* chore(deps): bump sourcemeta/jsonschema from 17.2.1 to 17.3.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1015
+* chore(deps): bump sourcemeta/jsonschema from 17.2.1 to 17.3.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1015
 * deps by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/1017
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.23.4...v3.23.5
@@ -56,10 +64,10 @@
 
 ### What's Changed
 
-* chore(deps): bump sourcemeta/jsonschema from 17.1.1 to 17.2.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1006
-* chore(deps): bump github.com/brianvoe/gofakeit/v7 from 7.17.1 to 7.18.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1010
-* chore(deps): bump golang from 1.26-alpine3.24 to 1.27-alpine3.24 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1008
-* chore(deps): bump github.com/bmatcuk/doublestar/v4 from 4.10.2 to 4.10.3 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1009
+* chore(deps): bump sourcemeta/jsonschema from 17.1.1 to 17.2.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1006
+* chore(deps): bump github.com/brianvoe/gofakeit/v7 from 7.17.1 to 7.18.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1010
+* chore(deps): bump golang from 1.26-alpine3.24 to 1.27-alpine3.24 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1008
+* chore(deps): bump github.com/bmatcuk/doublestar/v4 from 4.10.2 to 4.10.3 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1009
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.23.3...v3.23.4
 
@@ -93,7 +101,7 @@
 
 * Plugin support added for Windows by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/976
 * bump all by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/1003
-* chore(deps): bump sourcemeta/jsonschema from 16.8.0 to 17.1.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/1002
+* chore(deps): bump sourcemeta/jsonschema from 16.8.0 to 17.1.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/1002
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.22.1...v3.23.0
 
@@ -110,9 +118,9 @@
 ### What's Changed
 
 * Support structural response templates for dynamically sized arrays by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/973
-* chore(deps): bump github.com/brianvoe/gofakeit/v7 from 7.15.0 to 7.16.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/972
-* chore(deps): bump hadolint/hadolint-action from 3.4.0 to 3.5.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/974
-* chore(deps): bump github.com/stretchr/testify from 1.12.0 to 1.12.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/970
+* chore(deps): bump github.com/brianvoe/gofakeit/v7 from 7.15.0 to 7.16.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/972
+* chore(deps): bump hadolint/hadolint-action from 3.4.0 to 3.5.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/974
+* chore(deps): bump github.com/stretchr/testify from 1.12.0 to 1.12.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/970
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.21.0...v3.22.0
 
@@ -121,7 +129,7 @@
 ### What's Changed
 
 * feat: computed delay by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/969
-* chore(deps): bump sourcemeta/jsonschema from 16.7.0 to 16.8.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/968
+* chore(deps): bump sourcemeta/jsonschema from 16.7.0 to 16.8.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/968
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.20.0...v3.21.0
 
@@ -129,7 +137,7 @@
 
 ### What's Changed
 
-* [v3.20] remove deprecated code (sdk v1), optimize processing, fix connectrpc … by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/967
+* \[v3.20\] remove deprecated code (sdk v1), optimize processing, fix connectrpc … by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/967
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.19.0...v3.20.0
 
@@ -138,16 +146,16 @@
 ### What's Changed
 
 * docs: update perf cmp by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/951
-* chore(deps): bump actions/upload-artifact from 4 to 7 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/957
-* chore(deps): bump sourcemeta/jsonschema from 16.5.0 to 16.7.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/956
-* chore(deps): bump actions/download-artifact from 4 to 8 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/955
-* chore(deps): bump github.com/klauspost/compress from 1.19.1 to 1.19.2 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/953
-* chore(deps): bump go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc from 0.69.0 to 0.70.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/954
-* chore(deps): bump go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp from 0.69.0 to 0.70.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/952
+* chore(deps): bump actions/upload-artifact from 4 to 7 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/957
+* chore(deps): bump sourcemeta/jsonschema from 16.5.0 to 16.7.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/956
+* chore(deps): bump actions/download-artifact from 4 to 8 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/955
+* chore(deps): bump github.com/klauspost/compress from 1.19.1 to 1.19.2 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/953
+* chore(deps): bump go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc from 0.69.0 to 0.70.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/954
+* chore(deps): bump go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp from 0.69.0 to 0.70.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/952
 * shields by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/958
 * docs errors have been corrected by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/959
 * fix connectrpc/grpc-web by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/961
-* chore(deps): bump google.golang.org/protobuf from 1.36.11 to 1.36.12 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/960
+* chore(deps): bump google.golang.org/protobuf from 1.36.11 to 1.36.12 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/960
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.18.4...v3.19.0
 
@@ -164,12 +172,12 @@
 ### What's Changed
 
 * fix hadolint by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/941
-* chore(deps): bump hadolint/hadolint-action from 3.3.0 to 3.4.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/938
-* chore(deps): bump sourcemeta/jsonschema from 16.4.0 to 16.5.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/942
-* chore(deps): bump go.opentelemetry.io/otel/sdk from 1.44.0 to 1.45.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/943
-* chore(deps): bump go.opentelemetry.io/otel/sdk/metric from 1.44.0 to 1.45.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/947
-* chore(deps): bump go.opentelemetry.io/otel/exporters/prometheus from 0.66.0 to 0.67.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/945
-* chore(deps): bump go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc from 1.44.0 to 1.45.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/948
+* chore(deps): bump hadolint/hadolint-action from 3.3.0 to 3.4.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/938
+* chore(deps): bump sourcemeta/jsonschema from 16.4.0 to 16.5.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/942
+* chore(deps): bump go.opentelemetry.io/otel/sdk from 1.44.0 to 1.45.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/943
+* chore(deps): bump go.opentelemetry.io/otel/sdk/metric from 1.44.0 to 1.45.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/947
+* chore(deps): bump go.opentelemetry.io/otel/exporters/prometheus from 0.66.0 to 0.67.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/945
+* chore(deps): bump go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc from 1.44.0 to 1.45.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/948
 * perf: optimize latency by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/949
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.18.2...v3.18.3
@@ -179,7 +187,7 @@
 ### What's Changed
 
 * fix: resolve custom [@type](https://github.com/type) in google.protobuf.Any stub responses by [@ds-yongningbi](https://github.com/ds-yongningbi) in https://github.com/bavix/gripmock/pull/940
-* chore(deps): bump sourcemeta/jsonschema from 16.3.0 to 16.4.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/939
+* chore(deps): bump sourcemeta/jsonschema from 16.3.0 to 16.4.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/939
 
 ### New Contributors
 
@@ -200,12 +208,12 @@
 ### What's Changed
 
 * UI v2 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/914
-* chore(deps): bump github.com/klauspost/compress from 1.19.0 to 1.19.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/916
-* chore(deps): bump sourcemeta/jsonschema from 16.2.0 to 16.3.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/918
-* chore(deps): bump github.com/prometheus/client_golang from 1.23.2 to 1.24.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/919
-* chore(deps): bump the npm_and_yarn group across 1 directory with 4 updates by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/921
-* chore(deps): bump brace-expansion from 5.0.4 to 5.0.8 in /ui in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/922
-* chore(deps): bump the npm_and_yarn group across 1 directory with 2 updates by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/920
+* chore(deps): bump github.com/klauspost/compress from 1.19.0 to 1.19.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/916
+* chore(deps): bump sourcemeta/jsonschema from 16.2.0 to 16.3.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/918
+* chore(deps): bump github.com/prometheus/client_golang from 1.23.2 to 1.24.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/919
+* chore(deps): bump the npm_and_yarn group across 1 directory with 4 updates by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/921
+* chore(deps): bump brace-expansion from 5.0.4 to 5.0.8 in /ui in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/922
+* chore(deps): bump the npm_and_yarn group across 1 directory with 2 updates by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/920
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.17.3...v3.18.0
 
@@ -221,12 +229,12 @@
 
 ### What's Changed
 
-* chore(deps): bump actions/setup-node from 6 to 7 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/906
+* chore(deps): bump actions/setup-node from 6 to 7 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/906
 * fix grpc-web & connectrpc by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/907
-* chore(deps): bump sourcemeta/jsonschema from 16.1.0 to 16.2.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/908
-* chore(deps): bump actions/setup-go from 6 to 7 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/910
-* chore(deps): bump github.com/oapi-codegen/runtime from 1.5.0 to 1.6.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/911
-* chore(deps): bump google.golang.org/grpc from 1.82.0 to 1.82.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/909
+* chore(deps): bump sourcemeta/jsonschema from 16.1.0 to 16.2.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/908
+* chore(deps): bump actions/setup-go from 6 to 7 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/910
+* chore(deps): bump github.com/oapi-codegen/runtime from 1.5.0 to 1.6.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/911
+* chore(deps): bump google.golang.org/grpc from 1.82.0 to 1.82.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/909
 * bump deps by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/912
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.17.1...v3.17.2
@@ -244,7 +252,7 @@
 ### What's Changed
 
 * bump grpctestify by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/902
-* chore(deps): bump github.com/oapi-codegen/runtime from 1.4.2 to 1.5.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/903
+* chore(deps): bump github.com/oapi-codegen/runtime from 1.4.2 to 1.5.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/903
 * feat: grpc-web by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/904
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.16.1...v3.17.0
@@ -253,7 +261,7 @@
 
 ### What's Changed
 
-* chore(deps): bump sourcemeta/jsonschema from 16.0.0 to 16.1.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/899
+* chore(deps): bump sourcemeta/jsonschema from 16.0.0 to 16.1.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/899
 * feat: faker number & fix date/time by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/901
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.16.0...v3.16.1
@@ -262,7 +270,7 @@
 
 ### What's Changed
 
-* chore(deps): bump vitepress from 2.0.0-alpha.17 to 2.0.0-alpha.18 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/896
+* chore(deps): bump vitepress from 2.0.0-alpha.17 to 2.0.0-alpha.18 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/896
 * sdk v2 + technical debt by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/895
 * max nesting depth by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/898
 
@@ -272,7 +280,7 @@
 
 ### What's Changed
 
-* chore(deps): bump esbuild from 0.27.4 to 0.28.1 in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/893
+* chore(deps): bump esbuild from 0.27.4 to 0.28.1 in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/893
 * feat: stream with _gripmock.delay by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/894
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.15.0...v3.15.1
@@ -281,11 +289,11 @@
 
 ### What's Changed
 
-* chore(deps): bump sourcemeta/jsonschema from 15.8.0 to 15.11.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/881
-* chore(deps): bump sourcemeta/jsonschema from 15.11.0 to 16.0.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/884
+* chore(deps): bump sourcemeta/jsonschema from 15.8.0 to 15.11.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/881
+* chore(deps): bump sourcemeta/jsonschema from 15.11.0 to 16.0.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/884
 * ConnectRPC server by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/877
-* chore(deps): bump actions/checkout from 6 to 7 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/886
-* chore(deps): bump the npm_and_yarn group across 1 directory with 2 updates by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/891
+* chore(deps): bump actions/checkout from 6 to 7 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/886
+* chore(deps): bump the npm_and_yarn group across 1 directory with 2 updates by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/891
 * micro fixes by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/892
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.14.0...v3.15.0
@@ -294,9 +302,9 @@
 
 ### What's Changed
 
-* chore(deps): bump sourcemeta/jsonschema from 15.6.3 to 15.8.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/878
+* chore(deps): bump sourcemeta/jsonschema from 15.6.3 to 15.8.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/878
 * wkt fixes by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/883 (thanks [@bterrio](https://github.com/bterrio), issue #882)
-* chore(deps): bump alpine from 3.23 to 3.24 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/880
+* chore(deps): bump alpine from 3.23 to 3.24 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/880
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.13.1...v3.14.0
 
@@ -305,7 +313,7 @@
 ### What's Changed
 
 * fix: mcp for cursor by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/876
-* chore(deps): bump github.com/go-playground/validator/v10 from 10.30.2 to 10.30.3 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/874
+* chore(deps): bump github.com/go-playground/validator/v10 from 10.30.2 to 10.30.3 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/874
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.13.0...v3.13.1
 
@@ -313,17 +321,17 @@
 
 ### What's Changed
 
-* chore(deps): bump github.com/fsnotify/fsnotify from 1.9.0 to 1.10.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/852
-* chore(deps): bump github.com/klauspost/compress from 1.18.5 to 1.18.6 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/853
-* chore(deps): bump github.com/modelcontextprotocol/go-sdk from 1.5.0 to 1.6.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/854
-* chore(deps): bump google.golang.org/grpc from 1.80.0 to 1.81.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/857
-* chore(deps): bump github.com/fsnotify/fsnotify from 1.10.0 to 1.10.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/856
-* chore(deps): bump github.com/caarlos0/env/v11 from 11.4.0 to 11.4.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/855
-* chore(deps): bump sourcemeta/jsonschema from 15.2.0 to 15.4.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/858
-* chore(deps): bump sourcemeta/jsonschema from 15.4.0 to 15.6.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/861
+* chore(deps): bump github.com/fsnotify/fsnotify from 1.9.0 to 1.10.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/852
+* chore(deps): bump github.com/klauspost/compress from 1.18.5 to 1.18.6 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/853
+* chore(deps): bump github.com/modelcontextprotocol/go-sdk from 1.5.0 to 1.6.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/854
+* chore(deps): bump google.golang.org/grpc from 1.80.0 to 1.81.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/857
+* chore(deps): bump github.com/fsnotify/fsnotify from 1.10.0 to 1.10.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/856
+* chore(deps): bump github.com/caarlos0/env/v11 from 11.4.0 to 11.4.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/855
+* chore(deps): bump sourcemeta/jsonschema from 15.2.0 to 15.4.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/858
+* chore(deps): bump sourcemeta/jsonschema from 15.4.0 to 15.6.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/861
 * fix: local proto proxy by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/869
 * feat(proxy): support local descriptor sources for proxy/capture/replay by [@serejke](https://github.com/serejke) in https://github.com/bavix/gripmock/pull/866
-* chore(deps): bump sourcemeta/jsonschema from 15.6.1 to 15.6.3 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/868
+* chore(deps): bump sourcemeta/jsonschema from 15.6.1 to 15.6.3 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/868
 
 ### New Contributors
 
@@ -336,7 +344,7 @@
 ### What's Changed
 
 * add support glob by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/849
-* chore(deps): bump sourcemeta/jsonschema from 15.0.0 to 15.2.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/850
+* chore(deps): bump sourcemeta/jsonschema from 15.0.0 to 15.2.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/850
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.11.1...v3.12.0
 
@@ -353,8 +361,8 @@
 ### What's Changed
 
 * remove deprecated env STRICT_METHOD_TITLE by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/842
-* chore(deps): bump sourcemeta/jsonschema from 14.20.2 to 15.0.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/844
-* chore(deps): bump postcss from 8.5.8 to 8.5.10 in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/845
+* chore(deps): bump sourcemeta/jsonschema from 14.20.2 to 15.0.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/844
+* chore(deps): bump postcss from 8.5.8 to 8.5.10 in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/845
 * feat: effects by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/843
 * fix docs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/846
 
@@ -366,7 +374,7 @@
 
 * fix: check VersionTag by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/838
 * add examples by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/841
-* chore(deps): bump github.com/rs/zerolog from 1.35.0 to 1.35.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/839
+* chore(deps): bump github.com/rs/zerolog from 1.35.0 to 1.35.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/839
 * added support for edition 2024 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/836
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.10.1...v3.10.2
@@ -384,7 +392,7 @@
 ### What's Changed
 
 * bump grpctestify v1.5.0 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/833
-* Bump actions/upload-pages-artifact from 4 to 5 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/832
+* Bump actions/upload-pages-artifact from 4 to 5 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/832
 * algolia by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/834
 * feat: faker & opentelemetry by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/835
 
@@ -394,8 +402,8 @@
 
 ### What's Changed
 
-* Bump github.com/oapi-codegen/runtime from 1.3.1 to 1.4.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/828
-* Bump golang.org/x/text from 0.35.0 to 0.36.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/829
+* Bump github.com/oapi-codegen/runtime from 1.3.1 to 1.4.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/828
+* Bump golang.org/x/text from 0.35.0 to 0.36.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/829
 * add project inventory by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/830
 * bump depends by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/831
 
@@ -405,7 +413,7 @@
 
 ### What's Changed
 
-* Bump github.com/modelcontextprotocol/go-sdk from 1.4.1 to 1.5.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/826
+* Bump github.com/modelcontextprotocol/go-sdk from 1.4.1 to 1.5.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/826
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.9.3...v3.9.4
 
@@ -416,8 +424,8 @@
 * add date&commit to internal/infra/build by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/819
 * check fix by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/820
 * Added support for mocking health by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/821
-* Bump sourcemeta/jsonschema from 14.18.0 to 14.20.2 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/824
-* Bump vite from 7.3.1 to 7.3.2 in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/823
+* Bump sourcemeta/jsonschema from 14.18.0 to 14.20.2 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/824
+* Bump vite from 7.3.1 to 7.3.2 in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/823
 * chore(go): bump depends by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/825
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.9.2...v3.9.3
@@ -430,12 +438,12 @@
 * zh-CN by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/806
 * bump(json-schema): bump json schema version by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/807
 * docs(ci): GitHub Actions by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/808
-* Bump bavix/.github/.github/workflows/go-semgrep.yml from 0.4.1 to 0.5.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/811
-* Bump github.com/go-playground/validator/v10 from 10.30.1 to 10.30.2 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/810
-* Bump bavix/.github/.github/workflows/changelog.yml from 0.4.1 to 0.5.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/809
-* Bump sourcemeta/jsonschema from 14.17.0 to 14.17.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/812
-* Bump google.golang.org/grpc from 1.79.3 to 1.80.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/813
-* Bump sourcemeta/jsonschema from 14.17.1 to 14.18.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/814
+* Bump bavix/.github/.github/workflows/go-semgrep.yml from 0.4.1 to 0.5.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/811
+* Bump github.com/go-playground/validator/v10 from 10.30.1 to 10.30.2 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/810
+* Bump bavix/.github/.github/workflows/changelog.yml from 0.4.1 to 0.5.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/809
+* Bump sourcemeta/jsonschema from 14.17.0 to 14.17.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/812
+* Bump google.golang.org/grpc from 1.79.3 to 1.80.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/813
+* Bump sourcemeta/jsonschema from 14.17.1 to 14.18.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/814
 * gpg key by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/815
 * move to grpctestify action by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/816
 * bump deps by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/817
@@ -447,7 +455,7 @@
 
 ### What's Changed
 
-* Bump actions/configure-pages from 5 to 6 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/803
+* Bump actions/configure-pages from 5 to 6 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/803
 * sdk improvements by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/804
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.9.0...v3.9.1
@@ -456,7 +464,7 @@
 
 ### What's Changed
 
-* Bump actions/deploy-pages from 4 to 5 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/798
+* Bump actions/deploy-pages from 4 to 5 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/798
 * improve README readability by reducing emoji usage + bench by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/800
 * add mode: proxy, replay, capture by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/802
 
@@ -503,9 +511,9 @@
 ### What's Changed
 
 * Remove Telegram social link by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/786
-* Bump github.com/goccy/go-json from 0.10.5 to 0.10.6 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/787
-* Bump google.golang.org/grpc from 1.79.2 to 1.79.3 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/788
-* Bump github.com/oapi-codegen/runtime from 1.2.0 to 1.3.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/789
+* Bump github.com/goccy/go-json from 0.10.5 to 0.10.6 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/787
+* Bump google.golang.org/grpc from 1.79.2 to 1.79.3 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/788
+* Bump github.com/oapi-codegen/runtime from 1.2.0 to 1.3.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/789
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.8.2...v3.8.3
 
@@ -535,19 +543,19 @@
 
 * Remove deadcode by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/762
 * go mod tidy by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/763
-* Bump goreleaser/goreleaser-action from 6 to 7 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/764
-* Bump github.com/caarlos0/env/v11 from 11.3.1 to 11.4.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/765
-* Bump rollup from 4.53.3 to 4.59.0 in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/766
-* Bump actions/download-artifact from 7 to 8 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/768
-* Bump actions/upload-artifact from 6 to 7 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/767
-* Bump github.com/oapi-codegen/runtime from 1.1.2 to 1.2.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/769
+* Bump goreleaser/goreleaser-action from 6 to 7 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/764
+* Bump github.com/caarlos0/env/v11 from 11.3.1 to 11.4.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/765
+* Bump rollup from 4.53.3 to 4.59.0 in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/766
+* Bump actions/download-artifact from 7 to 8 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/768
+* Bump actions/upload-artifact from 6 to 7 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/767
+* Bump github.com/oapi-codegen/runtime from 1.1.2 to 1.2.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/769
 * sonarqube fixes & patch errors by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/778
 * Rewriting grpctestify from Bash to Rust by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/761
-* Bump docker/metadata-action from 5 to 6 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/775
-* Bump docker/build-push-action from 6 to 7 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/777
-* Bump docker/setup-buildx-action from 3 to 4 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/776
-* Bump docker/login-action from 3 to 4 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/774
-* Bump docker/setup-qemu-action from 3 to 4 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/773
+* Bump docker/metadata-action from 5 to 6 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/775
+* Bump docker/build-push-action from 6 to 7 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/777
+* Bump docker/setup-buildx-action from 3 to 4 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/776
+* Bump docker/login-action from 3 to 4 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/774
+* Bump docker/setup-qemu-action from 3 to 4 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/773
 * Add support error details by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/779
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.7.7...v3.8.0
@@ -623,7 +631,7 @@ Many thanks to [@blockin90](https://github.com/blockin90) for issue https://gith
 
 * Add descriptors endpoint and history verification features by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/738
 * Update dependencies, enhance MCP API, and refactor server functionality by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/742
-* Bump google.golang.org/grpc from 1.79.0 to 1.79.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/740
+* Bump google.golang.org/grpc from 1.79.0 to 1.79.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/740
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.6.1...v3.7.0
 
@@ -632,7 +640,7 @@ Many thanks to [@blockin90](https://github.com/blockin90) for issue https://gith
 ### What's Changed
 
 * Add new chat stub for user interaction with ChatService by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/733
-* Bump google.golang.org/grpc from 1.78.0 to 1.79.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/736
+* Bump google.golang.org/grpc from 1.78.0 to 1.79.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/736
 * Refactor HTTP handler methods to accept request context by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/737
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.6.0...v3.6.1
@@ -641,7 +649,7 @@ Many thanks to [@blockin90](https://github.com/blockin90) for issue https://gith
 
 ### What's Changed
 
-* Bump golang from 1.25-alpine3.23 to 1.26-alpine3.23 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/730
+* Bump golang from 1.25-alpine3.23 to 1.26-alpine3.23 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/730
 * Update golangci-lint to version 2.9.0  by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/731
 * Refactor error handling and data structures in stub matching by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/732
 
@@ -651,7 +659,7 @@ Many thanks to [@blockin90](https://github.com/blockin90) for issue https://gith
 
 ### What's Changed
 
-* Bump golang.org/x/text from 0.33.0 to 0.34.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/728
+* Bump golang.org/x/text from 0.33.0 to 0.34.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/728
 * Bump all Go dependencies by [@Copilot](https://github.com/Copilot) in https://github.com/bavix/gripmock/pull/729
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.5.6...v3.5.7
@@ -660,7 +668,7 @@ Many thanks to [@blockin90](https://github.com/blockin90) for issue https://gith
 
 ### What's Changed
 
-* Bump github.com/zeebo/xxh3 from 1.0.2 to 1.1.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/727
+* Bump github.com/zeebo/xxh3 from 1.0.2 to 1.1.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/727
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.5.5...v3.5.6
 
@@ -680,7 +688,7 @@ Special thanks to:
 
 ### What's Changed
 
-* Bump golang.org/x/text from 0.32.0 to 0.33.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/723
+* Bump golang.org/x/text from 0.32.0 to 0.33.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/723
 * Update dependencies in go.mod and go.sum by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/724
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.5.3...v3.5.4
@@ -692,8 +700,8 @@ Special thanks to:
 * Add Plugins section to documentation and update gRPC Testify link by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/717
 * Update testing documentation to use context from the test instance by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/718
 * docs: add CONTRIBUTING.md by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/719
-* Bump github.com/goccy/go-yaml from 1.19.1 to 1.19.2 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/722
-* Bump preact from 10.28.0 to 10.28.2 in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/721
+* Bump github.com/goccy/go-yaml from 1.19.1 to 1.19.2 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/722
+* Bump preact from 10.28.0 to 10.28.2 in the npm_and_yarn group across 1 directory by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/721
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.5.2...v3.5.3
 
@@ -718,14 +726,14 @@ Special thanks to:
 
 ### What's Changed
 
-* Bump github.com/go-playground/validator/v10 from 10.28.0 to 10.30.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/708
-* Bump github.com/goccy/go-yaml from 1.19.0 to 1.19.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/705
-* Bump actions/download-artifact from 6 to 7 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/704
-* Bump actions/upload-artifact from 5 to 6 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/701
-* Bump actions/cache from 4 to 5 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/700
-* Bump google.golang.org/protobuf from 1.36.10 to 1.36.11 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/703
-* Bump google.golang.org/grpc from 1.77.0 to 1.78.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/707
-* [v3.5.0] Plugins by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/659
+* Bump github.com/go-playground/validator/v10 from 10.28.0 to 10.30.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/708
+* Bump github.com/goccy/go-yaml from 1.19.0 to 1.19.1 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/705
+* Bump actions/download-artifact from 6 to 7 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/704
+* Bump actions/upload-artifact from 5 to 6 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/701
+* Bump actions/cache from 4 to 5 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/700
+* Bump google.golang.org/protobuf from 1.36.10 to 1.36.11 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/703
+* Bump google.golang.org/grpc from 1.77.0 to 1.78.0 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/707
+* \[v3.5.0\] Plugins by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/659
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.4.6...v3.5.0
 
@@ -733,7 +741,7 @@ Special thanks to:
 
 ### What's Changed
 
-* Bump actions/checkout from 5 to 6 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/698
+* Bump actions/checkout from 5 to 6 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/698
 * Fix server streaming error stubs to return proper gRPC errors by [@BerndDA](https://github.com/BerndDA) in https://github.com/bavix/gripmock/pull/710
 * Update macOS version in CI workflow by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/711
 
@@ -760,7 +768,7 @@ Special thanks to:
 
 ### What's Changed
 
-* Bump actions/setup-go from 5 to 6 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/670
+* Bump actions/setup-go from 5 to 6 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/670
 * V3.4 dev by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/695
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.4.3...v3.4.4
@@ -795,10 +803,10 @@ Special thanks to:
 ### What's Changed
 
 * feat: Enhanced gRPC Streaming Support with Comprehensive Testing & Documentation by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/633
-* Bump actions/download-artifact from 4 to 5 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/635
-* Bump actions/checkout from 4 to 5 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/640
-* Bump vitepress from 1.6.3 to 1.6.4 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/636
-* Bump golang from 1.24-alpine3.22 to 1.25-alpine3.22 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/bavix/gripmock/pull/641
+* Bump actions/download-artifact from 4 to 5 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/635
+* Bump actions/checkout from 4 to 5 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/640
+* Bump vitepress from 1.6.3 to 1.6.4 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/636
+* Bump golang from 1.24-alpine3.22 to 1.25-alpine3.22 by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/bavix/gripmock/pull/641
 * Feature: Dynamic stubs — runtime templated responses across all gRPC modes by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/642
 * Add 'Dynamic Templates' link to VitePress configuration for enhanced … by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/644
 * Update go.mod and go.sum to upgrade github.com/bavix/gripmock-ui from… by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/643
@@ -818,7 +826,7 @@ Special thanks to:
 
 ### What's Changed
 
-* Bump github.com/oapi-codegen/runtime from 1.1.1 to 1.1.2 by [@dependabot](https://github.com/dependabot)[bot] in [https://github.com/bavix/gripmock/pull/625](https://github.com/bavix/gripmock/pull/625)
+* Bump github.com/oapi-codegen/runtime from 1.1.1 to 1.1.2 by [@dependabot](https://github.com/dependabot)\[bot\] in [https://github.com/bavix/gripmock/pull/625](https://github.com/bavix/gripmock/pull/625)
 * Server Stream v2 by [@rez1dent3](https://github.com/rez1dent3) in [https://github.com/bavix/gripmock/pull/631](https://github.com/bavix/gripmock/pull/631)
 * Added support for Server-Side Streaming from Array Output by [@aryrk](https://github.com/aryrk) in [https://github.com/bavix/gripmock/pull/629](https://github.com/bavix/gripmock/pull/629)
 * Support for stub prioritization [issue #630](https://github.com/bavix/gripmock/issues/630)
@@ -862,7 +870,7 @@ Special thanks to:
 
 ### What's Changed
 
-* [3.2] Add delay support by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/608
+* \[3.2\] Add delay support by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/608
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.2.15...v3.2.16
 
@@ -878,7 +886,7 @@ Special thanks to:
 
 ### What's Changed
 
-* [3.2] fix case input.{contains,equals,matches} object empty by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/606
+* \[3.2\] fix case input.{contains,equals,matches} object empty by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/606
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.2.13...v3.2.14
 
@@ -894,7 +902,7 @@ Special thanks to:
 
 ### What's Changed
 
-* [3.2] fix: service name without leading dot by [@flrossetto](https://github.com/flrossetto) in https://github.com/bavix/gripmock/pull/602
+* \[3.2\] fix: service name without leading dot by [@flrossetto](https://github.com/flrossetto) in https://github.com/bavix/gripmock/pull/602
 * add examples/projects/circle-convertor by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/603
 
 ### New Contributors
@@ -930,7 +938,7 @@ Special thanks to:
 
 ### What's Changed
 
-* [3.2] add setup.sh & migrate from encoding/json to goccy by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/590
+* \[3.2\] add setup.sh & migrate from encoding/json to goccy by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/590
 * fix by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/591
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.2.8...v3.2.9
@@ -940,7 +948,7 @@ Special thanks to:
 ### What's Changed
 
 * update docs grpctestify by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/588
-* [3.2] bugfix stub not found by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/589
+* \[3.2\] bugfix stub not found by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/589
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.2.7...v3.2.8
 
@@ -1009,7 +1017,7 @@ Special thanks to:
 ## What's Changed
 
 * add project auth by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/575
-* [3.2] Add package support to stubs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/576
+* \[3.2\] Add package support to stubs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/576
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.1.1...v3.2.0
 
@@ -1025,7 +1033,7 @@ Special thanks to:
 
 ## What's Changed
 
-* [3.1] gRPC Descriptors by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/572
+* \[3.1\] gRPC Descriptors by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/572
   GripMock now supports Protocol Buffers descriptors for real-time generation, eliminating the need for code regeneration and Go-specific dependencies. This major update simplifies workflows, boosts performance, and removes Docker as a hard dependency.
 
 ### Key Improvements:
@@ -1047,8 +1055,8 @@ Special thanks to:
 
 ## What's Changed
 
-* [Docs] TLS Configuration by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/570
-* [3.x] update stuber by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/571
+* \[Docs\] TLS Configuration by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/570
+* \[3.x\] update stuber by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/571
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.0.4...v3.0.5
 
@@ -1065,11 +1073,11 @@ Special thanks to:
 
 ## What's Changed
 
-* [3.x] fix docs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/562
+* \[3.x\] fix docs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/562
 * Why You Should Always Specify IDs in Stubs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/564
 * auto updates stubs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/566
 * checkUniqIDs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/567
-* [3.x] Show warning in logs when id is duplicated in yaml/json file #360
+* \[3.x\] Show warning in logs when id is duplicated in yaml/json file #360
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.0.2...v3.0.3
 
@@ -1082,11 +1090,11 @@ Special thanks to:
 * license by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/553
 * Bump github.com/fsnotify/fsnotify from 1.8.0 to 1.9.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/556
 * Bump golang.org/x/text from 0.23.0 to 0.24.0 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/555
-* [3.x] new docs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/557
-* [3.x] fix deadlink by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/558
-* [3.x] add e2e tests by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/559
+* \[3.x\] new docs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/557
+* \[3.x\] fix deadlink by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/558
+* \[3.x\] add e2e tests by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/559
 * upgrade packages by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/560
-* [3.0.x] Stub not found fix response by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/561
+* \[3.0.x\] Stub not found fix response by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/561
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v3.0.1...v3.0.2
 
@@ -1102,21 +1110,21 @@ Special thanks to:
 
 ## What's Changed
 
-* [3.0] gripmock sdk v1.0 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/182
-* [3.0] optimize gomod by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/183
-* [3.0] Remove deprecated by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/184
+* \[3.0\] gripmock sdk v1.0 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/182
+* \[3.0\] optimize gomod by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/183
+* \[3.0\] Remove deprecated by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/184
 * Gmod upgrade v3 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/199
-* [3.x] handlers.CORS by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/200
-* [3.x] AllowedHeaders RequestInternal by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/201
-* [3.x] AllowedHeaders,AllowedOrigins,AllowedMethods by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/202
+* \[3.x\] handlers.CORS by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/200
+* \[3.x\] AllowedHeaders RequestInternal by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/201
+* \[3.x\] AllowedHeaders,AllowedOrigins,AllowedMethods by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/202
 * Bump webpack from 5.90.3 to 5.91.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/204
 * Bump size-limit from 11.1.1 to 11.1.2 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/205
-* [3.x] new API by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/203
-* [3.x] UI by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/206
+* \[3.x\] new API by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/203
+* \[3.x\] UI by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/206
 * Bump bavix/.github from 0.2.4 to 0.2.5 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/207
 * Bump github.com/bavix/gripmock-ui from 0.0.0-20240323204046-3f969ea2b548 to 1.0.0-alpha1 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/208
-* [3.x] protoc. mini refactoring by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/209
-* [3.x] test GRPC_PORT & HTTP_PORT by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/210
+* \[3.x\] protoc. mini refactoring by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/209
+* \[3.x\] test GRPC_PORT & HTTP_PORT by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/210
 * Bump css-loader from 6.10.0 to 6.11.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/213
 * Bump google.golang.org/grpc from 1.62.1 to 1.63.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/212
 * Bump google.golang.org/grpc from 1.62.1 to 1.63.0 in /protogen by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/211
@@ -1132,23 +1140,23 @@ Special thanks to:
 * Bump go.opentelemetry.io/contrib/instrumentation/github.com/gorilla/mux/otelmux from 0.49.0 to 0.50.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/226
 * Bump go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc from 0.49.0 to 0.50.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/223
 * Bump google.golang.org/grpc from 1.63.0 to 1.63.2 in /protogen by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/229
-* [3.x] change matching algorithm by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/233
+* \[3.x\] change matching algorithm by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/233
 * Bump github.com/jhump/protoreflect from 1.15.6 to 1.16.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/235
 * Bump github.com/bavix/gripmock-sdk-go from 1.0.3 to 1.0.4 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/236
-* [3.x] Removed strict mode from matches by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/234
+* \[3.x\] Removed strict mode from matches by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/234
 * Bump css-loader from 7.1.0 to 7.1.1 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/238
 * Bump github.com/gripmock/deeply from 1.0.3 to 1.0.4 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/239
-* [3.x] Change matching algorithm. Stuber Engine by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/240
-* [3.x] fix logger by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/242
-* [3.x] optimize Dockerfile by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/243
-* [3.x] optimize v2. Dockerfile by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/244
-* [3.x] quality filter by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/245
-* [3.x] Dockerfile revert by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/247
-* [3.x] Keep arguments in protoc to a minimum by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/248
+* \[3.x\] Change matching algorithm. Stuber Engine by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/240
+* \[3.x\] fix logger by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/242
+* \[3.x\] optimize Dockerfile by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/243
+* \[3.x\] optimize v2. Dockerfile by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/244
+* \[3.x\] quality filter by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/245
+* \[3.x\] Dockerfile revert by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/247
+* \[3.x\] Keep arguments in protoc to a minimum by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/248
 * Bump github.com/gripmock/stuber from 0.0.0-20240413210011-b7fcde2b47e4 to 1.0.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/249
 * Bump mini-css-extract-plugin from 2.8.1 to 2.9.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/250
-* [3.x] remade part of the server generation by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/251
-* [3.x] jsondecoder by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/253
+* \[3.x\] remade part of the server generation by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/251
+* \[3.x\] jsondecoder by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/253
 * Bump go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc from 0.50.0 to 0.51.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/259
 * Bump go.opentelemetry.io/otel/sdk from 1.25.0 to 1.26.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/258
 * Bump go.opentelemetry.io/contrib/instrumentation/github.com/gorilla/mux/otelmux from 0.50.0 to 0.51.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/256
@@ -1160,7 +1168,7 @@ Special thanks to:
 * Bump google.golang.org/protobuf from 1.33.0 to 1.34.0 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/263
 * Bump google.golang.org/protobuf from 1.33.0 to 1.34.0 in /protogen by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/264
 * upgrade gomod by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/265
-* [3.x] bugfix stuber by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/266
+* \[3.x\] bugfix stuber by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/266
 * Bump size-limit from 11.1.2 to 11.1.3 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/267
 * Bump google.golang.org/grpc from 1.63.2 to 1.64.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/270
 * Bump google.golang.org/grpc from 1.63.2 to 1.64.0 in /protogen by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/271
@@ -1174,8 +1182,8 @@ Special thanks to:
 * Dockerfile dependabot by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/284
 * Bump github.com/rs/zerolog from 1.32.0 to 1.33.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/285
 * upgrade npm packages by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/286
-* [3.x] alpine 3.20 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/287
-* [3.x] chore: optimize wait gRPC service by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/288
+* \[3.x\] alpine 3.20 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/287
+* \[3.x\] chore: optimize wait gRPC service by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/288
 * Bump golang.org/x/tools from 0.21.0 to 0.22.0 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/291
 * Bump github.com/bavix/gripmock-ui from 1.0.0-alpha3 to 1.0.0-alpha4 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/293
 * Bump webpack from 5.91.0 to 5.92.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/295
@@ -1202,39 +1210,39 @@ Special thanks to:
 * Bump go.opentelemetry.io/contrib/instrumentation/github.com/gorilla/mux/otelmux from 0.52.0 to 0.53.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/317
 * golangci-lint v1.59.1 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/318
 * gomoddirectives fix by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/319
-* [3.x] experiment with cristalhq/base64 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/321
-* [3.x] new logo by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/322
+* \[3.x\] experiment with cristalhq/base64 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/321
+* \[3.x\] new logo by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/322
 * Docs fixes by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/323
-* [3.x] tech dept by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/324
+* \[3.x\] tech dept by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/324
 * Bump vitepress from 1.2.3 to 1.3.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/327
 * Bump golang.org/x/tools from 0.22.0 to 0.23.0 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/328
 * Bump github.com/gripmock/stuber from 1.0.1 to 1.0.3 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/329
-* [3.x] update unit by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/332
+* \[3.x\] update unit by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/332
 * Bump github.com/gripmock/stuber from 1.0.3 to 1.0.4 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/333
-* [3.x] remove otel by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/334
+* \[3.x\] remove otel by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/334
 * mini refactoring by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/337
-* [3.x] refactoring part5 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/339
-* [3.x] refactoring v3. cobra by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/340
-* [3.x] gripmock check by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/344
+* \[3.x\] refactoring part5 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/339
+* \[3.x\] refactoring v3. cobra by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/340
+* \[3.x\] gripmock check by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/344
 * chore: close(ch) by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/345
-* [3.x] feat: add rest cli by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/346
+* \[3.x\] feat: add rest cli by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/346
 * chore: moved some code from app by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/347
 * Bump vitepress from 1.3.0 to 1.3.1 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/348
 * Bump github.com/bavix/gripmock-ui from 1.0.0-alpha6 to 1.0.0-alpha7 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/350
-* [3.x] protoc v27 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/349
+* \[3.x\] protoc v27 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/349
 * vendor by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/352
-* [3.x] revert vendor by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/353
+* \[3.x\] revert vendor by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/353
 * builder update by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/354
-* [3.x] fix deps by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/355
-* [3.x] chore: clear cache by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/356
+* \[3.x\] fix deps by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/355
+* \[3.x\] chore: clear cache by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/356
 * ci(actions): add hadolint by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/357
-* [3.x] lower method name by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/358
+* \[3.x\] lower method name by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/358
 * Bump bavix/.github from 0.3.0 to 0.3.2 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/361
-* [3.x] deeply. add support digits regexp by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/363
-* [3.x] fix matches by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/364
-* [3.x] remove google/wire by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/365
+* \[3.x\] deeply. add support digits regexp by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/363
+* \[3.x\] fix matches by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/364
+* \[3.x\] remove google/wire by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/365
 * Bump bavix/.github from 0.3.2 to 0.3.3 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/366
-* [3.x] update go work by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/367
+* \[3.x\] update go work by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/367
 * upgrade gripmock-sdk-go by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/369
 * Bump vitepress from 1.3.1 to 1.3.2 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/370
 * Bump golang.org/x/text from 0.16.0 to 0.17.0 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/371
@@ -1261,7 +1269,7 @@ Special thanks to:
 * Bump github.com/gripmock/stuber from 1.1.3 to 1.1.4 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/392
 * Bump vite from 5.4.1 to 5.4.7 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/393
 * Bump rollup from 4.21.0 to 4.22.4 in the npm_and_yarn group by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/396
-* [3.x] optimize yaml2json by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/399
+* \[3.x\] optimize yaml2json by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/399
 * Bump golang.org/x/tools from 0.25.0 to 0.26.0 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/402
 * Bump google.golang.org/protobuf from 1.34.2 to 1.35.1 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/408
 * Bump google.golang.org/protobuf from 1.34.2 to 1.35.1 in /protogen by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/407
@@ -1270,7 +1278,7 @@ Special thanks to:
 * Bump github.com/gripmock/grpc-interceptors from 1.0.4 to 1.0.5 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/403
 * Bump google.golang.org/protobuf from 1.34.2 to 1.35.1 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/404
 * Bump vitepress from 1.4.0 to 1.4.1 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/410
-* [3.x] Real time stub updater by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/401
+* \[3.x\] Real time stub updater by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/401
 * refactoring by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/412
 * Bump github.com/goccy/go-yaml from 1.12.0 to 1.13.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/413
 * Bump vitepress from 1.4.1 to 1.4.2 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/414
@@ -1290,16 +1298,16 @@ Special thanks to:
 * Bump google.golang.org/protobuf from 1.35.1 to 1.35.2 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/433
 * upgrade depends by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/437
 * fix api services by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/439
-* [3.x] fixed handling of large proto files by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/441
+* \[3.x\] fixed handling of large proto files by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/441
 * Bump github.com/stretchr/testify from 1.9.0 to 1.10.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/443
 * Bump github.com/goccy/go-yaml from 1.14.3 to 1.15.3 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/446
-* [3.x] wkt update by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/451
+* \[3.x\] wkt update by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/451
 * Bump golang.org/x/text from 0.20.0 to 0.21.0 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/454
 * Bump google.golang.org/grpc from 1.68.0 to 1.69.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/459
 * Bump google.golang.org/grpc from 1.68.0 to 1.69.0 in /protogen by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/460
 * Bump nanoid from 3.3.7 to 3.3.8 in the npm_and_yarn group by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/461
 * Bump golang.org/x/tools from 0.27.0 to 0.28.0 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/453
-* [3.x] gopkg upgrade by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/463
+* \[3.x\] gopkg upgrade by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/463
 * upgrade gm pkgs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/464
 * Bump google.golang.org/grpc from 1.69.0 to 1.69.2 in /protogen by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/465
 * Bump github.com/bavix/features from 1.0.0 to 1.0.1 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/466
@@ -1349,7 +1357,7 @@ Special thanks to:
 * Reduce Docker healthcheck interval during startup by [@Tom-Hudson](https://github.com/Tom-Hudson) in https://github.com/bavix/gripmock/pull/524
 * workaround for hadolint start-interval support by [@Tom-Hudson](https://github.com/Tom-Hudson) in https://github.com/bavix/gripmock/pull/525
 * Bump github.com/bavix/gripmock-ui from 1.0.0-beta3 to 1.0.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/523
-* [3.x] slim image by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/522
+* \[3.x\] slim image by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/522
 * Bump github.com/goccy/go-yaml from 1.15.23 to 1.16.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/527
 * Bump github.com/rs/zerolog from 1.33.0 to 1.34.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/530
 * fix: error generating server code when multiple rpc services with same name exist by [@vishal-bihani](https://github.com/vishal-bihani) in https://github.com/bavix/gripmock/pull/535
@@ -1358,10 +1366,10 @@ Special thanks to:
 * Bump google.golang.org/protobuf from 1.36.5 to 1.36.6 in /protogen by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/531
 * Bump google.golang.org/protobuf from 1.36.5 to 1.36.6 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/533
 * Bump github.com/goccy/go-yaml from 1.16.0 to 1.17.1 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/539
-* [3.x] manifest version by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/529
-* [3.x] linter upgrade by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/543
-* [3.x] docs fix by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/544
-* [3.x] upgrade package-lock.json by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/545
+* \[3.x\] manifest version by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/529
+* \[3.x\] linter upgrade by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/543
+* \[3.x\] docs fix by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/544
+* \[3.x\] upgrade package-lock.json by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/545
 
 ## New Contributors
 
@@ -1408,7 +1416,7 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 
 ## What's Changed
 
-* [2.x] strict mode by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/368
+* \[2.x\] strict mode by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/368
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v2.6.16...v2.6.17
 
@@ -1416,7 +1424,7 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 
 ## What's Changed
 
-* [2.x] [BC] Backwards Compatibility Warning by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/343
+* \[2.x\] \[BC\] Backwards Compatibility Warning by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/343
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v2.6.15...v2.6.16
 
@@ -1424,7 +1432,7 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 
 ## What's Changed
 
-* [2.x] fix simple yaml file by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/331 (Thank you [@Muntasir2001](https://github.com/Muntasir2001))
+* \[2.x\] fix simple yaml file by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/331 (Thank you [@Muntasir2001](https://github.com/Muntasir2001))
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v2.6.14...v2.6.15
 
@@ -1599,8 +1607,8 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 
 ## What's Changed
 
-* [2.6] add changelog by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/112
-* [2.6] update otel by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/113
+* \[2.6\] add changelog by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/112
+* \[2.6\] update otel by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/113
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v2.6.0...v2.6.1
 
@@ -1608,10 +1616,10 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 
 ## What's Changed
 
-* [2.6] Feature ignoreArrayOrder by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/108
+* \[2.6\] Feature ignoreArrayOrder by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/108
 * Bump mini-css-extract-plugin from 2.7.6 to 2.7.7 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/106
-* [2.6] rename variable by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/109
-* [2.6] update docs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/110
+* \[2.6\] rename variable by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/109
+* \[2.6\] update docs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/110
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v2.5.4...v2.6.0
 
@@ -1656,7 +1664,7 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 
 ## What's Changed
 
-* [2.5.x] OpenTelemetry by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/93
+* \[2.5.x\] OpenTelemetry by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/93
 * Bump google.golang.org/grpc from 1.60.0 to 1.60.1 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/95
 * Bump google.golang.org/grpc from 1.60.0 to 1.60.1 in /protogen by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/94
 
@@ -1688,8 +1696,8 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 * Bump golang.org/x/tools from 0.16.0 to 0.16.1 in /protoc-gen-gripmock by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/83
 * Bump github.com/google/uuid from 1.4.0 to 1.5.0 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/84
 * dockerfile optimize by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/87
-* [2.4.x] Improving internal code by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/82
-* [2.4.x] Used feature by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/88
+* \[2.4.x\] Improving internal code by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/82
+* \[2.4.x\] Used feature by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/88
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v2.3.4...v2.4.0
 
@@ -1784,7 +1792,7 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 * ga by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/53
 * Google api by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/52
 * Bump google.golang.org/grpc from 1.58.2 to 1.58.3 by [@dependabot](https://github.com/dependabot) in https://github.com/bavix/gripmock/pull/54
-* [2.2] Add imports github.com/googleapis/googleapis by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/55
+* \[2.2\] Add imports github.com/googleapis/googleapis by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/55
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v2.1.0...v2.2.0
 
@@ -1794,7 +1802,7 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 
 * added int64/uint64 test for returned data by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/51
 * Version 2.1.0 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/44
-* [2.1] Add headers support in https://github.com/bavix/gripmock/pull/42
+* \[2.1\] Add headers support in https://github.com/bavix/gripmock/pull/42
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v2.0.4...v2.1.0
 
@@ -1828,7 +1836,7 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 
 ## What's Changed
 
-* [2.0] Healthcheck. Readiness by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/31
+* \[2.0\] Healthcheck. Readiness by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/31
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v2.0.1...v2.0.2
 
@@ -1851,25 +1859,25 @@ Thank you [@vishal-bihani](https://github.com/vishal-bihani)
 ## What's Changed
 
 * deprecated protobuf fix by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/9
-* [2.0] Updated dependencies by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/10
+* \[2.0\] Updated dependencies by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/10
 * fix errors in http service (int64/uint64 numbers) by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/12
-* [2.0] Fixed unit tests by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/13
-* [2.0] Getting started with yaml by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/14
-* [2.0] add healthcheck by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/15
-* [2.0] Units by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/16
-* [2.0] add pkg unit by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/17
-* [2.0] short naming by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/18
+* \[2.0\] Fixed unit tests by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/13
+* \[2.0\] Getting started with yaml by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/14
+* \[2.0\] add healthcheck by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/15
+* \[2.0\] Units by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/16
+* \[2.0\] add pkg unit by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/17
+* \[2.0\] short naming by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/18
 * add .golangci.yml by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/19
-* [2.0] Return grpc server error code by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/20
-* [2.0] update func's engine.go by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/21
-* [2.0] gzip encoding support by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/22
-* [2.0] add intgrtest uint64/int64 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/23
+* \[2.0\] Return grpc server error code by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/20
+* \[2.0\] update func's engine.go by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/21
+* \[2.0\] gzip encoding support by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/22
+* \[2.0\] add intgrtest uint64/int64 by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/23
 * Swagger by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/25
-* [2.0] Docs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/24
+* \[2.0\] Docs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/24
 * typo fix by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/26
-* [2.0] stubs unused by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/27
+* \[2.0\] stubs unused by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/27
 * update docs by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/28
-* [2.0] New service version by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/11
+* \[2.0\] New service version by [@rez1dent3](https://github.com/rez1dent3) in https://github.com/bavix/gripmock/pull/11
 
 **Full Changelog**: https://github.com/bavix/gripmock/compare/v1.13.4...v2.0.0
 
