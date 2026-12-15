@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/stretchr/testify v1.12.1
-	google.golang.org/grpc v1.85.1
+	google.golang.org/grpc v1.86.0
 )
 
 require (
