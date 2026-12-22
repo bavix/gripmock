@@ -6,7 +6,7 @@ require (
 	github.com/andybalholm/brotli v1.3.0
 	github.com/bavix/features v1.0.4
 	github.com/bmatcuk/doublestar/v4 v4.10.7
-	github.com/brianvoe/gofakeit/v7 v7.18.12
+	github.com/brianvoe/gofakeit/v7 v7.19.1
 	github.com/bufbuild/protocompile v0.14.2-0.20261126171244-e0dc630fbef2
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/cockroachdb/errors v1.14.0
